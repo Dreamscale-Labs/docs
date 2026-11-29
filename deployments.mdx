@@ -12,21 +12,14 @@ it warm.
 
 - The latest CLI: `uv tool upgrade dreamscale`.
 - Credits on your account: each build runs a short check on a server.
-- A π0.5 checkpoint: an openpi checkpoint (`params/` with `assets/<id>/norm_stats.json`)
-  or a LeRobot export (`config.json`, `model.safetensors` and the saved processors),
-  up to 24 GB. It can be on Hugging Face or in a local folder. Or a GR00T N1.7
-  fine-tune: Isaac-GR00T's `checkpoint-N/` folder, with `--base gr00t-n1.7` on `create`, for a
-  robot of up to 4 cameras, 128 state values and 64 action values. Or a
-  FLUX 3 Action fine-tune: its BF16 policy export, which records its robot shape, with
-  `--base flux-3-action-base`. Or a Xiaomi-Robotics-1 fine-tune for the Bimanual YAM: the run
-  folder its upstream `xr1/` trainer wrote (`config.yaml` beside the checkpoint), with
-  `--base xiaomi-robotics-1`. Or an
-  ABC-VLA fine-tune from Amazon FAR's code: its `.pt` file, or a folder or repo holding it, with
-  `--base abc-vla-base`. Or a
-  Long-WAM-YAM fine-tune for the Bimanual YAM: `model.pt`, `config.yaml` and
-  `dataset_stats.json`, with `--base long-wam-yam`. Or a Praxis-1 fine-tune from
-  [Training](/training). Deploy a run with `dreamscale train deploy`, or its downloaded folder
-  as it is. A Hugging Face copy of it needs `--base praxis-1-base`.
+- A fine-tuned checkpoint of a base we serve, on Hugging Face or in a local
+  folder. Each base's page says what it takes: [π0.5](/models/pi05) (`--base pi0.5`,
+  the default), [FLUX 3 Action](/models/flux-3-action) (`flux-3-action-base`),
+  [GR00T N1.7](/models/gr00t-n17) (`gr00t-n1.7`),
+  [Xiaomi-Robotics-1](/models/xiaomi-robotics-1) (`xiaomi-robotics-1`),
+  [ABC-VLA](/models/abc-vla) (`abc-vla-base`), [Long-WAM](/models/long-wam)
+  (`long-wam-yam`) and [Praxis-1](/models/praxis-1) (`praxis-1-base`). A run from
+  [Training](/training) deploys with `dreamscale train deploy`.
 
 ## 1. Create it
 
@@ -46,11 +39,7 @@ dreamscale deployments create ./checkpoints/6000 --preset bimanual_yam --slug to
 
 `inspect` shows what the checkpoint declares (format, cameras, widths, horizon,
 rate, RTC) and where each value came from; flags on `create` override any of
-them. A Praxis-1 export names its own robot, so of the robot flags `create` takes only
-`--path`, `--executed`, `--camera` and `--rtc off`:
-`dreamscale deployments create hf://your-org/towel-fold --base praxis-1-base`. A FLUX 3 Action
-export records its robot shape and sampler too, so `create` takes no robot, geometry or RTC flags
-for it. A folder's
+them. A folder's
 configuration files are read first and only the files the build needs are uploaded,
 never `train_state/` or code. Running the same command again uploads nothing new, and
 an interrupted upload resumes. Uploads are kept for 30 days.
@@ -101,16 +90,8 @@ the robot waits for the next action instead of holding still. Xiaomi-Robotics-1 
 its arm deployments hold their measured pose while reconnecting, and on the Bimanual YAM
 `dreamscale run yam` drives it.
 
-A Praxis-1 deployment runs from Python:
-`dreamscale.connect("praxis-1-base", deployment="towel-fold")`.
-Each of its servers runs one robot, and a server's first start takes a few minutes, so keep
-it warm (below) before your robot needs it. A deployment of a run trained with `--rtc` serves
-real-time chunking (experimental); `dreamscale deployments rtc towel-fold off` turns it off.
-
-Praxis-1 reads a camera frame at every 15 Hz step, so send your newest frame at each step. A
-frame you repeat is uploaded again in full (about 7–8 Mbit/s for two cameras either way), and
-frames from a slower camera make its actions measurably worse: on recorded episodes, frames held
-at 5 Hz made them 8–13% less accurate. A camera at 15 fps or more works best.
+A [Praxis-1](/models/praxis-1) deployment runs from Python and wants to be kept
+warm: see its page.
 
 A deployment's name is `<account>/<slug>`: your account (shown in Settings) and
 the slug you gave it. Its bare slug (`towel-fold`) and its `ckpt_...` ID work

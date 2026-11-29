@@ -1,90 +1,31 @@
 ---
 title: "Models"
-description: "What each shared Dreamscale model takes in and returns: robot, observation, action chunk and rate."
-keywords: ["models", "observation", "action chunk", "SO-101", "bimanual YAM", "LIBERO", "joint order", "units"]
+sidebarTitle: "Overview"
+description: "Every model family on Dreamscale: who makes it, which robots it runs on, and whether you can fine-tune and deploy your own."
+keywords: ["models", "model families", "π0.5", "MolmoAct2", "Praxis-1", "Isaac 0.5", "FLUX 3 Action", "ABC-VLA", "GR00T N1.7", "Long-WAM", "Xiaomi-Robotics-1", "Flex-π", "fine-tune", "base"]
 ---
 
-Use each robot's observation helper.
-Frames: H×W×3 `uint8` RGB, any size.
+Each family's page lists its shared models, with what each returns, and how to
+fine-tune and deploy your own.
 
-| Model | Robot | Chunk × values | Rate |
+| Family | Maker | Shared models for | Base for your own |
 | --- | --- | --- | --- |
-| `molmoact2-so101` | SO-101 | 30 × 6 | 30 Hz |
-| `flux-3-action-so101` | SO-101 | 42 × 6 | 30 Hz |
-| `pi0.5-so101` | SO-101 | 30 × 6 | 30 Hz |
-| `praxis-1-so101` | SO-101 | 24 × 6 | 15 Hz |
-| `isaac-0.5-so101` | SO-101 | 60 × 6 | 30 Hz |
-| `molmoact2-bimanual-yam` | Bimanual YAM | 30 × 14 | 30 Hz |
-| `pi0.5-bimanualyam` | Bimanual YAM | 30 × 14 | 30 Hz |
-| `praxis-1-yam` | Bimanual YAM | 24 × 14 | 15 Hz |
-| `abc-vla-yam` | Bimanual YAM, [ABC simulator](/reference/cli#dreamscale-sim) | 20 × 14 | 30 Hz |
-| `isaac-0.5-yam` | Bimanual YAM | 60 × 14 | 30 Hz |
-| `molmoact2-droid` | [Franka](/robots/franka) | 15 × 8 | 15 Hz |
-| `pi0.5-droid` | [Franka](/robots/franka) | 15 × 8 | 15 Hz |
-| `praxis-1-droid` | [Franka](/robots/franka) | 24 × 8 | 15 Hz |
-| `pi0.5-libero` | LIBERO simulator | 20 × 7 | 20 Hz |
-| `gr00t-n1.7-libero` | LIBERO simulator | 16 × 7 | 20 Hz |
-| `long-wam-libero` | LIBERO simulator | 32 × 7 | 20 Hz |
-| `flexpi-libero` | LIBERO simulator | 32 × 7 | 20 Hz |
-| `isaac-0.5-libero` | LIBERO simulator | 8 × 7 | 20 Hz |
-| `xiaomi-robotics-1-robocasa365` | [RoboCasa365 simulator](/reference/cli#dreamscale-sim) | 16 × 12 | 20 Hz |
-| `long-wam-robocasa365` | RoboCasa365 simulator | 32 × 12 | 20 Hz |
+| [π0.5](/models/pi05) | Physical Intelligence | SO-101, bimanual YAM, Franka, LIBERO | `pi0.5` |
+| [MolmoAct2](/models/molmoact2) | Ai2 | SO-101, bimanual YAM, Franka | — |
+| [Praxis-1](/models/praxis-1) | Runway | SO-101, bimanual YAM, Franka | `praxis-1-base` |
+| [Isaac 0.5](/models/isaac-05) | Perceptron | SO-101, bimanual YAM, LIBERO | — |
+| [FLUX 3 Action](/models/flux-3-action) | Black Forest Labs | SO-101 | `flux-3-action-base` |
+| [ABC-VLA](/models/abc-vla) | Amazon FAR | Bimanual YAM | `abc-vla-base` |
+| [GR00T N1.7](/models/gr00t-n17) | NVIDIA | LIBERO | `gr00t-n1.7` |
+| [Long-WAM](/models/long-wam) | NVIDIA | LIBERO, RoboCasa365 | `long-wam-yam`, deploy only |
+| [Xiaomi-Robotics-1](/models/xiaomi-robotics-1) | Xiaomi | RoboCasa365 | `xiaomi-robotics-1` |
+| [Flex-π](/models/flexpi) | University of Washington with Ai2 | LIBERO | — |
 
-Makers: Ai2 (MolmoAct2), Physical Intelligence (π0.5), Black Forest Labs (FLUX.3 Action),
-Xiaomi (Xiaomi Robotics 1), NVIDIA (GR00T N1.7, Long-WAM), University of Washington with Ai2 (Flex-π),
-Runway (Praxis-1), Amazon FAR (ABC-VLA) and Perceptron (Isaac 0.5).
+A base is what `--base` takes when you [fine-tune](/training) on your demos or
+[deploy](/deployments) a checkpoint.
 
-`flux-3-action-so101` needs `next_action`; Praxis-1's `predict` takes [the steps your robot ran](/reference/sdk#history-the-model-reads). `pi0.5-droid` returns DROID joint velocities: `dreamscale run franka` and hosted RoboLab turn them into joint targets. `dreamscale models list` shows yours. The previous ids `pi05-libero`, `pi05-so101` and `pi05-yam` are aliases.
+`dreamscale models list` shows the models your organization can run.
 
-## SO-101
-
-```python
-observation = dreamscale.so101.observation(
-    side_frame=side,
-    wrist_frame=wrist,
-    joint_positions=joints,  # 6 values
-)
-```
-
-- Joint order: `shoulder_pan`, `shoulder_lift`, `elbow_flex`, `wrist_flex`,
-  `wrist_roll`, `gripper`.
-- Joints are calibrated LeRobot degrees; the gripper is 0–100.
-- Actions are absolute targets, same order and units.
-
-Praxis-1 starts with 21 actions, then 24; keep default sync.
-For side-only Python observations, use `views=1` without `wrist_frame`.
-
-## Bimanual YAM
-
-```python
-observation = dreamscale.yam.observation(
-    top_frame=top,
-    left_frame=left_wrist,
-    right_frame=right_wrist,
-    left_joint_positions=left_joints,    # 6 values, radians
-    left_gripper=left_gripper,           # 0 closed to 1 open
-    right_joint_positions=right_joints,  # 6 values, radians
-    right_gripper=right_gripper,         # 0 closed to 1 open
-)
-```
-
-- Actions are 14 absolute targets: left joints 1–6, left gripper, right joints
-  1–6, right gripper.
-- Grippers are continuous: don't threshold them.
-
-## LIBERO
-
-```python
-observation = dreamscale.libero.observation(
-    agent_frame=agent_view,  # agentview_image
-    wrist_frame=wrist_view,  # robot0_eye_in_hand_image
-    state=state,             # 8 values
-)
-```
-
-- State: end-effector position (3), axis-angle rotation (3), then both
-  gripper joint positions.
-- Pass frames as LIBERO renders them: the SDK flips them.
-- Actions are LIBERO deltas: `dx`, `dy`, `dz`, three axis-angle rotation
-  deltas, then the gripper (−1 open, +1 close).
-- `long-wam-libero` runs in `dreamscale sim libero` only.
+A shared model runs one robot type with fixed inputs and outputs. To run a
+model on any other robot, fine-tune a base on your demos: see
+[Custom robots](/robots/custom).

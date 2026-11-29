@@ -9,7 +9,7 @@ Static mode (default, runs in CI, no network):
   * every Python block runs against the installed SDK with synthetic observations,
     the real observation helpers and a stand-in `connect` that binds each call to
     the real signatures;
-  * the Models table matches the SDK's model contracts;
+  * every model family page's table matches the SDK's model contracts;
   * every Python block titled with an SDK name (```python dreamscale.connect) is a
     signature that matches the real one;
   * the CLI reference has a section for every public command, listing each public option
@@ -436,7 +436,7 @@ def run_python(snippet: Snippet, *, live: bool, max_actions: int, report: Report
     if model and model in model_map:
         code = code.replace(f'"{model}"', f'"{model_map[model]}"')
         model = model_map[model]
-    if live and "ckpt_..." in code:
+    if live and ("ckpt_..." in code or '"your-org/' in code):
         report.skip(snippet.label, "python", "needs your own deployment")
         return
     log: list[float] = []
@@ -468,7 +468,7 @@ def run_python(snippet: Snippet, *, live: bool, max_actions: int, report: Report
     report.ok(snippet.label, "python", f"({detail})")
 
 
-# ---------------------------------------------------------------- Models table
+# ---------------------------------------------------------------- Model tables
 
 
 # Models whose chunk, width and rate only the server holds: it sends them with each session,
@@ -477,31 +477,44 @@ SERVER_CONTRACTS = {"abc-vla-yam": (20, 14, 30.0), "isaac-0.5-yam": (60, 14, 30.
                     "isaac-0.5-so101": (60, 6, 30.0), "isaac-0.5-libero": (8, 7, 20.0)}
 
 
+MODEL_ROW_RE = re.compile(r"^\| `([a-z0-9.-]+)` \| [^|]+ \| (\d+) × (\d+) \| (\d+) Hz \|$", re.M)
+
+
+def model_rows() -> dict[str, list[tuple[str, tuple[int, int, float]]]]:
+    """Each model family page (`models/<family>.mdx`) and the rows of its Shared models table."""
+    return {
+        path.relative_to(ROOT).as_posix(): [
+            (model, (int(chunk), int(width), float(hz)))
+            for model, chunk, width, hz in MODEL_ROW_RE.findall(path.read_text())
+        ]
+        for path in sorted((ROOT / "models").glob("*.mdx"))
+    }
+
+
 def check_models_table(report: Report) -> None:
     from dreamscale.policy.runtime.contract import runtime_contract_for_model
 
-    text = (ROOT / "models.mdx").read_text()
-    rows = re.findall(r"^\| `([a-z0-9.-]+)` \| [^|]+ \| (\d+) × (\d+) \| (\d+) Hz \|$", text, re.M)
-    if not rows:
-        report.fail("models.mdx", "Models table", "no rows found")
-    for model, chunk, width, hz in rows:
-        documented = (int(chunk), int(width), float(hz))
-        if model in SERVER_CONTRACTS:
-            actual, source = SERVER_CONTRACTS[model], "server contract"
-        else:
-            contract = runtime_contract_for_model(model)
-            actual, source = (contract.chunk_size, contract.action_dim, contract.action_hz), "SDK"
-        if documented != actual:
-            report.fail("models.mdx", f"`{model}` row",
-                        f"documents {documented}, {source} is {actual}")
-        else:
-            report.ok("models.mdx", f"`{model}` row", f"matches {source} {actual}")
+    pages = model_rows()
+    if not pages:
+        report.fail("models/", "model family pages", "none found")
+    for page, rows in pages.items():
+        if not rows:
+            report.fail(page, "Shared models table", "no rows found")
+        for model, documented in rows:
+            if model in SERVER_CONTRACTS:
+                actual, source = SERVER_CONTRACTS[model], "server contract"
+            else:
+                contract = runtime_contract_for_model(model)
+                actual, source = (contract.chunk_size, contract.action_dim, contract.action_hz), "SDK"
+            if documented != actual:
+                report.fail(page, f"`{model}` row",
+                            f"documents {documented}, {source} is {actual}")
+            else:
+                report.ok(page, f"`{model}` row", f"matches {source} {actual}")
 
 
 def documented_contracts() -> dict[str, tuple[int, int, float]]:
-    text = (ROOT / "models.mdx").read_text()
-    return {m: (int(c), int(w), float(hz)) for m, c, w, hz in
-            re.findall(r"^\| `([a-z0-9.-]+)` \| [^|]+ \| (\d+) × (\d+) \| (\d+) Hz \|", text, re.M)}
+    return {model: contract for rows in model_rows().values() for model, contract in rows}
 
 
 # ---------------------------------------------------------------- reference pages

@@ -127,7 +127,7 @@ model runs in the cloud. The first run of a benchmark downloads it. The robot ho
 still while a request is pending (about 260 KB each for `robocasa365`), so on a
 slow connection a task may run out of steps before it finishes. `robolab` runs on our simulators instead: nothing
 installs, and it ends with each task's success rate. See
-[Benchmark in the cloud](/benchmarks).
+[Simulations](/simulations).
 
 ```text
 dreamscale sim BENCHMARK --model MODEL (--all | --task-suite SUITE | --task-id ID | --random) [OPTIONS]
@@ -295,8 +295,8 @@ dreamscale run franka --model molmoact2-droid --instruction "pick up the marker"
 
 ### dreamscale run ur
 
-Run your own π0.5 deployment on a Universal Robots arm. **Experimental**: see
-[Universal Robots](/robots/ur). Takes the same options as `run yam`. Joint limits are in
+Run your own π0.5 deployment on a Universal Robots arm. **Experimental.** Takes the
+same options as `run yam`. Joint limits are in
 radians; on arms longer than a UR7e the speed and step caps shrink with reach.
 
 ```text
@@ -331,8 +331,8 @@ dreamscale run ur --model acme-robotics/cup-to-plate --instruction "put the cup 
 
 ### dreamscale run xarm7
 
-Run your own deployment on two xArm 7s. **Experimental**: see [Two xArm 7s](/robots/xarm7).
-Takes the same options as `run yam`.
+Run your own deployment on two xArm 7s. **Experimental.** Takes the same options as
+`run yam`.
 
 ```text
 dreamscale run xarm7 --model DEPLOYMENT [OPTIONS]
@@ -972,7 +972,7 @@ dreamscale train --dataset DATASET --base BASE [OPTIONS]
 | `--ee-state COLUMNS` | — | For a base that learns end-effector poses: the measured pose columns, each arm's xyz then its rotation (`a+b`, or `column[0-8,10-18]`). With `--ee-action` and `--ee-rotation`. |
 | `--ee-action COLUMNS` | — | The commanded end-effector pose columns, laid out as `--ee-state`. |
 | `--ee-rotation TEXT` | — | The poses' rotation: `quat_xyzw`, `quat_wxyz`, `matrix`, `axis_angle` or `rot6d`. |
-| `--input NAME=FILE.json` | — | Something the base takes beside the dataset, as a JSON file, for example `urdf=robot.json` (the robot's URDF and its arms) or `mobile_base=base.json` (a robot that is only a mobile base). π0.5, FLUX.3 Action, GR00T N1.7, ABC-VLA and Xiaomi-Robotics-1 take `rate=rate.json` and `chunk=chunk.json` ([Training](/training#choose-its-rate-and-chunk)); Xiaomi-Robotics-1 also takes `vector=vector.json` ([Training](/training)); FLUX.3 Action and Praxis-1 take `image=image.json` ([Training](/training#fit-your-camera-frames)). Repeat it for more. |
+| `--input NAME=FILE.json` | — | Something the base takes beside the dataset, as a JSON file, for example `urdf=robot.json` (the robot's URDF and its arms) or `mobile_base=base.json` (a robot that is only a mobile base). π0.5, FLUX.3 Action, GR00T N1.7, ABC-VLA and Xiaomi-Robotics-1 take `rate=rate.json` and `chunk=chunk.json` ([Training](/training#choose-its-rate-and-chunk)); Xiaomi-Robotics-1 also takes `vector=vector.json` ([Xiaomi-Robotics-1](/models/xiaomi-robotics-1)); FLUX.3 Action and Praxis-1 take `image=image.json` ([Training](/training#fit-your-camera-frames)). Repeat it for more. |
 | `--sample-weight COLUMN` | — | A one-value column with each episode's weight: its samples are drawn that much more often; 0 leaves it out. π0.5 and FLUX.3 Action. |
 | `--loss-mask COLUMN` | — | A one-value column, 1 on frames whose actions shouldn't train (they stay as context). π0.5 and FLUX.3 Action. |
 | `--camera TEXT` | by camera name | A camera and its image slot, for example `top=base` (slots: `base`, `left_wrist`, `right_wrist`; FLUX.3 Action and GR00T N1.7 also take `extra_scene_1`, a second scene camera). Repeat it for each camera. |

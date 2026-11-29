@@ -1,0 +1,72 @@
+---
+title: "Praxis-1"
+description: "Runway's Praxis-1 on Dreamscale: shared models for the SO-101, bimanual YAM and Franka, and how to fine-tune and deploy your own on any robot."
+keywords: ["Praxis-1", "Runway", "praxis-1-so101", "praxis-1-yam", "praxis-1-droid", "praxis-1-base", "15 Hz", "fine-tune", "deployment"]
+---
+
+Praxis-1 is Runway's robot model. It acts at 15 Hz and reads every step your
+robot ran since the episode began.
+
+## Shared models
+
+| Model | Robot | Chunk × values | Rate |
+| --- | --- | --- | --- |
+| `praxis-1-so101` | [SO-101](/robots/so101) | 24 × 6 | 15 Hz |
+| `praxis-1-yam` | [Bimanual YAM](/robots/yam) | 24 × 14 | 15 Hz |
+| `praxis-1-droid` | [Franka](/robots/franka) | 24 × 8 | 15 Hz |
+
+```bash
+dreamscale run yam --model praxis-1-yam
+```
+
+- A chunk holds 21 actions on an episode's first call, then 24. Keep the
+  default `sync` mode.
+- Its `predict` takes
+  [the steps your robot ran](/reference/sdk#history-the-model-reads).
+- On the bimanual YAM, write tasks as "Pick up the X from the center of the
+  table, then place the X in the Y".
+- `praxis-1-droid` reads exterior 1 and the wrist.
+
+## Fine-tune
+
+```bash
+dreamscale train --dataset towel-fold --base praxis-1-base
+```
+
+- It takes any robot: 1 to 64 state values and 1 to 64 action values (the two
+  may differ), and 1 to 3 cameras (one base camera, up to two wrist cameras).
+- Record at 15 to 60 fps. A slower recording is refused before you pay.
+- It trains with Runway's recipe: you can set its length and learning rate, not
+  its batch size, warm-up, schedule or checkpoint spacing.
+- Add `--rtc` for real-time chunking (experimental).
+- It crops each camera frame's centre. To keep the whole frame,
+  [letterbox it](/training#fit-your-camera-frames).
+
+## Deploy
+
+```bash
+dreamscale train deploy tr_...
+```
+
+A run's downloaded folder deploys as it is. A Hugging Face copy of it needs
+`--base praxis-1-base`:
+
+```bash
+dreamscale deployments create hf://your-org/towel-fold --base praxis-1-base
+```
+
+A Praxis-1 export names its own robot, so of the robot flags `create` takes only
+`--path`, `--executed`, `--camera` and `--rtc off`.
+
+A Praxis-1 deployment runs from Python, on any robot:
+`dreamscale.connect("praxis-1-base", deployment="towel-fold")`.
+
+- Each of its servers runs one robot, and a server's first start takes a few
+  minutes, so [keep it warm](/deployments#3-keep-it-warm-optional) before your
+  robot needs it.
+- A deployment of a run trained with `--rtc` serves real-time chunking
+  (experimental); `dreamscale deployments rtc towel-fold off` turns it off.
+- Praxis-1 reads a camera frame at every 15 Hz step, so send your newest frame
+  at each step. A camera at 15 fps or more works best: on recorded episodes,
+  frames held at 5 Hz made its actions 8–13% less accurate. A frame you repeat
+  is uploaded again in full (about 7–8 Mbit/s for two cameras either way).

@@ -16,6 +16,8 @@ FENCE_RE = re.compile(
     re.DOTALL,
 )
 INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
+# A link to a page (`](/models/flux-3-action)`) names a page, not a model.
+PAGE_LINK_RE = re.compile(r"\]\(/[^)\s]*\)")
 VARIABLE_RE = re.compile(r"\{\{(?P<name>[A-Za-z][A-Za-z0-9]*)\}\}")
 FORBIDDEN_TEXT = {
     "Mintlify Starter Kit": "starter branding",
@@ -84,7 +86,7 @@ IMAGE_RE = re.compile(r"!\[[^\]]*\]\((?P<src>[^)\s]+)")
 TABLE_DIVIDER_RE = re.compile(r"(?m)^\|(?: *:?-{3,}:? *\|)+ *$")
 REFERENCE_DIR = "reference/"
 # The six main pages share a word budget, frontmatter excluded.
-MAIN_PAGES = ("index", "robots/so101", "robots/yam", "python", "models", "troubleshooting")
+MAIN_PAGES = ("index", "robots/so101", "robots/yam", "robots/custom", "models", "troubleshooting")
 MAIN_WORD_BUDGET = 2450
 
 
@@ -165,7 +167,7 @@ def main() -> int:
         undocumented = {
             model
             for line in lowered.splitlines()
-            for model in MODEL_ID_RE.findall(line)
+            for model in MODEL_ID_RE.findall(PAGE_LINK_RE.sub("", line))
             if model not in DOCUMENTED_MODELS | BASE_MODELS
             and not (model in PREVIOUS_IDS and "previous ids" in line)
         }

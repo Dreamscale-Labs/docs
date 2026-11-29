@@ -1,0 +1,46 @@
+---
+title: "GR00T N1.7"
+description: "NVIDIA's GR00T N1.7 on Dreamscale: the shared LIBERO model, and how to fine-tune and deploy your own."
+keywords: ["GR00T N1.7", "NVIDIA", "gr00t-n1.7", "gr00t-n1.7-libero", "LIBERO", "fine-tune", "deployment"]
+---
+
+GR00T N1.7 is NVIDIA's robot model.
+
+## Shared models
+
+| Model | Robot | Chunk × values | Rate |
+| --- | --- | --- | --- |
+| `gr00t-n1.7-libero` | [LIBERO simulator](/simulations) | 16 × 7 | 20 Hz |
+
+```bash
+dreamscale sim libero --model gr00t-n1.7-libero --task-id libero_spatial/0
+```
+
+## Fine-tune
+
+```bash
+dreamscale train --dataset towel-fold --base gr00t-n1.7
+```
+
+- It takes up to 128 state values and 64 action values.
+- It takes up to 4 cameras: a fourth trains as a second scene camera
+  (`--camera cam_low=extra_scene_1` places one yourself).
+- It acts at your recording's rate and predicts 16 actions.
+  [Training](/training#choose-its-rate-and-chunk) changes both.
+
+## Deploy
+
+```bash
+dreamscale train deploy tr_...
+```
+
+- A run on SO-101 or bimanual YAM demos runs with
+  `dreamscale run so101 --deployment <name>` or
+  `dreamscale run yam --deployment <name>`.
+- Other robots, and runs with a fourth camera, connect from Python:
+  `dreamscale.connect("gr00t-n1.7", deployment="<name>")`.
+
+To deploy a fine-tune made elsewhere, pass Isaac-GR00T's `checkpoint-N/` folder
+to `dreamscale deployments create` with `--base gr00t-n1.7`, for a robot of up
+to 4 cameras, 128 state values and 64 action values. See
+[Deployments](/deployments).

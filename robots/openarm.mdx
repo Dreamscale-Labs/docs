@@ -57,7 +57,7 @@ It reads the stack without commanding anything: the joint states, each arm's con
 
 ## 3. Your deployment
 
-Record with Anvil's web app and convert with `mcap-convert`, then fine-tune π0.5 and deploy it as on [Deployments](/deployments). The deployment needs:
+Record with Anvil's web app and convert with `mcap-convert`, then fine-tune [π0.5](/models/pi05) and deploy it as on [Deployments](/deployments). The deployment needs:
 
 - cameras from `observation.images.waist`, `observation.images.chest`, `observation.images.wrist_l` and `observation.images.wrist_r`, at most three;
 - `observation.state` and `action`: 8 values for one arm or 16 for two. Each arm has seven joint positions in radians and its gripper's opening in metres.

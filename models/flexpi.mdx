@@ -1,0 +1,19 @@
+---
+title: "Flex-π"
+description: "Flex-π, from the University of Washington with Ai2, on Dreamscale: the shared LIBERO model."
+keywords: ["Flex-π", "flexpi", "flexpi-libero", "University of Washington", "Ai2", "LIBERO"]
+---
+
+Flex-π is a robot model from the University of Washington with Ai2.
+
+## Shared models
+
+| Model | Robot | Chunk × values | Rate |
+| --- | --- | --- | --- |
+| `flexpi-libero` | [LIBERO simulator](/simulations) | 32 × 7 | 20 Hz |
+
+```bash
+dreamscale sim libero --model flexpi-libero --task-id libero_spatial/0
+```
+
+To fine-tune on your own robot, pick a base on [Training](/training).

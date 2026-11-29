@@ -1,0 +1,55 @@
+---
+title: "FLUX 3 Action"
+description: "Black Forest Labs' FLUX 3 Action on Dreamscale: the shared SO-101 model, and how to fine-tune and deploy your own."
+keywords: ["FLUX 3 Action", "FLUX.3 Action", "Black Forest Labs", "flux-3-action-so101", "flux-3-action-base", "SO-101", "fine-tune", "deployment", "real-time chunking"]
+---
+
+FLUX 3 Action is Black Forest Labs' robot model.
+
+## Shared models
+
+| Model | Robot | Chunk × values | Rate |
+| --- | --- | --- | --- |
+| `flux-3-action-so101` | [SO-101](/robots/so101) | 42 × 6 | 30 Hz |
+
+```bash
+dreamscale run so101 --model flux-3-action-so101
+```
+
+- From Python, `flux-3-action-so101` needs `next_action`.
+- `flux-3-action-droid` for the [Franka](/robots/franka) is in beta. It reads
+  all three cameras. Ask [{{supportEmail}}](mailto:{{supportEmail}}).
+
+## Fine-tune
+
+```bash
+dreamscale train --dataset towel-fold --base flux-3-action-base
+```
+
+- It takes up to 4 cameras: a fourth trains as a second scene camera
+  (`--camera cam_low=extra_scene_1` places one yourself).
+- It acts at your recording's rate and predicts 1.4 seconds of actions (42 at
+  30 Hz), at most 100. [Training](/training#choose-its-rate-and-chunk) changes
+  both.
+- Add `--rtc` for real-time chunking (experimental): its deployment then
+  continues each chunk from the actions the robot is still executing, so the
+  arm doesn't jump where one chunk hands over to the next.
+- It stretches each camera frame to a fixed size. To keep the frame's shape,
+  [letterbox it](/training#fit-your-camera-frames).
+
+## Deploy
+
+```bash
+dreamscale train deploy tr_...
+```
+
+- A run on SO-101 or bimanual YAM demos runs with
+  `dreamscale run so101 --deployment <name>` or
+  `dreamscale run yam --deployment <name>`.
+- Other robots connect from Python:
+  `dreamscale.connect("flux-3-action-base", deployment="<name>")`.
+
+To deploy a fine-tune made elsewhere, pass its BF16 policy export to
+`dreamscale deployments create` with `--base flux-3-action-base`. The export
+records its robot shape and sampler, so `create` takes no robot, geometry or
+RTC flags for it. See [Deployments](/deployments).

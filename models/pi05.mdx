@@ -1,0 +1,51 @@
+---
+title: "π0.5"
+description: "Physical Intelligence's π0.5 on Dreamscale: shared models for the SO-101, bimanual YAM, Franka and LIBERO, and how to fine-tune and deploy your own."
+keywords: ["π0.5", "pi0.5", "pi05", "Physical Intelligence", "pi0.5-so101", "pi0.5-bimanualyam", "pi0.5-droid", "pi0.5-libero", "openpi", "fine-tune", "deployment"]
+---
+
+π0.5 is Physical Intelligence's robot model. Run a shared one as it is, or
+fine-tune it on your robot's demos.
+
+## Shared models
+
+| Model | Robot | Chunk × values | Rate |
+| --- | --- | --- | --- |
+| `pi0.5-so101` | [SO-101](/robots/so101) | 30 × 6 | 30 Hz |
+| `pi0.5-bimanualyam` | [Bimanual YAM](/robots/yam) | 30 × 14 | 30 Hz |
+| `pi0.5-droid` | [Franka](/robots/franka) | 15 × 8 | 15 Hz |
+| `pi0.5-libero` | [LIBERO simulator](/simulations) | 20 × 7 | 20 Hz |
+
+```bash
+dreamscale run so101 --model pi0.5-so101
+```
+
+- `pi0.5-droid` is Physical Intelligence's DROID checkpoint. It reads exterior 1
+  and the wrist, and returns DROID joint velocities: `dreamscale run franka` and
+  hosted RoboLab turn them into joint targets.
+- The previous ids `pi05-libero`, `pi05-so101` and `pi05-yam` are aliases.
+
+## Fine-tune
+
+```bash
+dreamscale train --dataset towel-fold --base pi0.5
+```
+
+- It acts at your recording's rate and predicts one second of actions, at most
+  50. [Training](/training#choose-its-rate-and-chunk) changes both.
+- It trains with real-time chunking; `--no-rtc` turns that off.
+- `pi0.5-rtc-yam` is π0.5 trained on the bimanual YAM, a base for any robot
+  where your organization has it. Its chunk is 30 actions.
+
+See [Training](/training) for the walkthrough.
+
+## Deploy a checkpoint
+
+```bash
+dreamscale deployments create hf://your-org/towel-fold --base pi0.5 --preset bimanual_yam --slug towel-fold
+```
+
+It takes an openpi checkpoint (`params/` with `assets/<id>/norm_stats.json`) or
+a LeRobot export (`config.json`, `model.safetensors` and the saved processors),
+up to 24 GB, from Hugging Face or a local folder. See
+[Deployments](/deployments).
