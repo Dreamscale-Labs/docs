@@ -507,7 +507,8 @@ def check_models_table(report: Report) -> None:
                 actual, source = SERVER_CONTRACTS[model], "server contract"
             else:
                 contract = runtime_contract_for_model(model)
-                actual, source = (contract.chunk_size, contract.action_dim, contract.action_hz), "SDK"
+                actual = (contract.chunk_size, contract.action_dim, contract.action_hz)
+                source = "SDK"
             if documented != actual:
                 report.fail(page, f"`{model}` row",
                             f"documents {documented}, {source} is {actual}")
