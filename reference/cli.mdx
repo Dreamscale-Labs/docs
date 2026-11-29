@@ -772,7 +772,7 @@ dreamscale deployments rtc DEPLOYMENT METHOD [OPTIONS]
 | Argument or option | Default | Description |
 | --- | --- | --- |
 | `METHOD` | — | `off`, `test-time` or `trained`. FLUX 3 Action, ABC-VLA, Xiaomi-Robotics-1 and Praxis-1: `off` or `trained`. |
-| `--max-delay INTEGER` | — | π0.5: the delay trained RTC was trained with, 1–15. FLUX 3 Action: the most committed actions kept per request; by default all its run trained. Xiaomi-Robotics-1: the same, at most 6. Praxis-1: the same, in steps of 4. ABC-VLA: the most committed actions kept per request, at most 15; by default 4, or all its checkpoint trained if fewer. |
+| `--max-delay INTEGER` | — | π0.5: the delay trained RTC was trained with, 1–15. FLUX 3 Action: the most committed actions kept per request; by default all its run trained. Praxis-1: the same, in steps of 4. ABC-VLA: the most committed actions kept per request, at most 15; by default 4, or all its checkpoint trained if fewer. Xiaomi-Robotics-1: the most committed actions kept per request, at most 6; by default all its checkpoint trained. |
 
 ### dreamscale deployments fallback
 
