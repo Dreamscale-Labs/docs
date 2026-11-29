@@ -267,7 +267,10 @@ action_history ─────► │            executed, oldest first
 - **No gaps.** With capture times, the entries must be one control tick apart,
   up to the observation. A gap raises `ObservationError` before sending.
 
-**Praxis-1** reads every step your robot executed since the episode began:
+**Praxis-1** reads every step your robot executed since the episode began.
+[`next_action()`](#policy-next_action) does all of the below for you and uploads
+each step's frames while the arm runs it. `predict()` uploads them with the
+request, which added about 0.4 s to each call in our tests. With `predict()`:
 
 - **Run every row.** A chunk holds 21 rows on an episode's first call and 24
   after. Run all of them.
