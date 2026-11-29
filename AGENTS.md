@@ -22,8 +22,9 @@ redirects in `docs.json`. Merging to `main` publishes to docs.dreamscalelabs.com
 
 - The sidebar groups pages by what the reader wants to do, never by interface:
   Get started, Robots (one CLI page per robot, then Custom robots for any other
-  robot, from Python), Models (an overview, then one page per model family),
-  Fine-tune and evaluate, References, Help.
+  robot, from Python), Models (an overview, then one page per model family: the
+  main families first, the rest under Other (experimental)), Fine-tune and
+  evaluate, References, Help.
 - A model family's page (`models/<family>.mdx`) is the one place for that
   family: its Shared models table, then what is particular to fine-tuning and
   deploying it. Training and Deployments hold only what every base shares.

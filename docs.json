@@ -49,15 +49,21 @@
         "pages": [
           "models",
           "models/pi05",
-          "models/molmoact2",
           "models/praxis-1",
-          "models/isaac-05",
           "models/flux-3-action",
-          "models/abc-vla",
+          "models/verne-v05",
+          "models/isaac-05",
+          "models/molmoact2",
           "models/gr00t-n17",
-          "models/long-wam",
-          "models/xiaomi-robotics-1",
-          "models/flexpi"
+          {
+            "group": "Other (experimental)",
+            "pages": [
+              "models/abc-vla",
+              "models/long-wam",
+              "models/xiaomi-robotics-1",
+              "models/flexpi"
+            ]
+          }
         ]
       },
       {
