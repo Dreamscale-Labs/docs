@@ -65,7 +65,7 @@ def connect(
 | `rtc` | `"auto"` | Real-time chunking: `"auto"` (the model's default), `"on"`, `"off"`, `"train_time"` or `"inference_time"`. A deployment keeps its own setting ([`dreamscale deployments rtc`](/reference/cli#dreamscale-deployments-rtc)). |
 | `transport` | `"auto"` | `"auto"` (QUIC, then relay), `"quic"` or `"relay"`. |
 | `startup_timeout` | `None` | Most seconds to wait for a server. `None` follows the server's budget, which grows while a training run makes room for your robot. |
-| `mode` | `"auto"` | How `next_action()` runs chunks. `"sync"` runs each chunk to its end and holds the arm on its last command while the next is inferred. `"async"` asks for the next chunk while rows remain and joins it to the motion. `"auto"` takes the model's own: sync for Praxis-1, async for the rest. |
+| `mode` | `"auto"` | How `next_action()` runs chunks. `"sync"` runs each chunk to its end and holds the arm on its last command while the next is inferred. `"async"` asks for the next chunk while rows remain and joins it to the motion. `"auto"` takes the model's own: sync for the shared Praxis-1 models, async for the rest, Praxis-1 deployments included. |
 
 Raises [`AuthError`](#errors), [`CreditsError`](#errors) or
 [`NoCapacityError`](#errors) when it can't connect.
@@ -397,10 +397,10 @@ while True:
 
 Get one action to execute now. Call it once per control tick: it returns on the
 model's clock, within one tick. In async mode it asks for the next chunk while
-rows remain and joins chunks so motion stays smooth; in sync mode (Praxis-1's
-default, see `connect(mode=)`) it runs each chunk to its end, then asks. While no
+rows remain and joins chunks so motion stays smooth; in sync mode (the shared Praxis-1
+models' default, see `connect(mode=)`) it runs each chunk to its end, then asks. While no
 model action is ready (the first chunk, or a reconnect), an arm gets its measured
-position back so it holds still; Praxis-1 holds its last command between
+position back so it holds still; in sync mode it holds its last command between
 chunks.
 
 ```python dreamscale.Policy.next_action
