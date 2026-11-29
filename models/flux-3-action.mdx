@@ -1,7 +1,17 @@
 ---
 title: "FLUX 3 Action"
-description: "Black Forest Labs' FLUX 3 Action on Dreamscale: the shared SO-101 model, and how to fine-tune and deploy your own."
-keywords: ["FLUX 3 Action", "FLUX.3 Action", "Black Forest Labs", "flux-3-action-so101", "flux-3-action-base", "SO-101", "fine-tune", "deployment", "real-time chunking"]
+description: "Black Forest Labs' FLUX 3 Action on Dreamscale: shared models for the SO-101 and Franka, and how to fine-tune and deploy your own."
+keywords:
+  - "FLUX 3 Action"
+  - "FLUX.3 Action"
+  - "Black Forest Labs"
+  - "flux-3-action-so101"
+  - "flux-3-action-droid"
+  - "flux-3-action-base"
+  - "SO-101"
+  - "fine-tune"
+  - "deployment"
+  - "real-time chunking"
 ---
 
 FLUX 3 Action is Black Forest Labs' robot model.
@@ -11,14 +21,14 @@ FLUX 3 Action is Black Forest Labs' robot model.
 | Model | Robot | Chunk × values | Rate |
 | --- | --- | --- | --- |
 | `flux-3-action-so101` | [SO-101](/robots/so101) | 42 × 6 | 30 Hz |
+| `flux-3-action-droid` | [Franka](/robots/franka) | 32 × 8 | 15 Hz |
 
 ```bash
 dreamscale run so101 --model flux-3-action-so101
 ```
 
 - From Python, `flux-3-action-so101` needs `next_action`.
-- `flux-3-action-droid` for the [Franka](/robots/franka) is in beta. It reads
-  all three cameras. Ask [{{supportEmail}}](mailto:{{supportEmail}}).
+- `flux-3-action-droid` reads all three Franka cameras.
 
 ## Fine-tune
 
