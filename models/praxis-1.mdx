@@ -21,8 +21,10 @@ dreamscale run yam --model praxis-1-yam
 
 - A chunk holds 21 actions on an episode's first call, then 24. Keep the
   default `sync` mode.
-- Its `predict` takes
-  [the steps your robot ran](/reference/sdk#history-the-model-reads).
+- It's fastest with `next_action`, which uploads each step's frames as your
+  robot runs it. `predict` takes
+  [the steps your robot ran](/reference/sdk#history-the-model-reads) all at
+  once, which added about 0.4 s to each call in our tests.
 - On the bimanual YAM, write tasks as "Pick up the X from the center of the
   table, then place the X in the Y".
 - `praxis-1-droid` reads exterior 1 and the wrist.
@@ -58,9 +60,10 @@ dreamscale deployments create hf://your-org/towel-fold --base praxis-1-base
 A Praxis-1 export names its own robot, so of the robot flags `create` takes only
 `--path`, `--executed`, `--camera` and `--rtc off`.
 
-A Praxis-1 deployment runs from Python, on any robot:
+A Praxis-1 deployment runs from Python with `next_action`, on any robot:
 `dreamscale.connect("praxis-1-base", deployment="towel-fold")`.
 
+- It runs `async` by default, unlike the shared models.
 - Each of its servers runs one robot, and a server's first start takes a few
   minutes, so [keep it warm](/deployments#3-keep-it-warm-optional) before your
   robot needs it.
