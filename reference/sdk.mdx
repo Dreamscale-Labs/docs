@@ -6,7 +6,7 @@ keywords: ["SDK reference", "Python API", "dreamscale.connect", "aconnect", "Pol
 ---
 
 The public API of the `dreamscale` package, version `{{sdkVersion}}`. For a
-walkthrough, start at [Python SDK](/python).
+walkthrough, start at [Custom robots](/robots/custom).
 
 ## What you need
 
@@ -418,7 +418,7 @@ def next_action(
 | `timeout_s` | `None` | For the LIBERO simulator, which waits for a real action instead of holding: most seconds one call waits (60 s). For robots that hold: most seconds the robot holds with no server answering while the SDK reconnects, before `next_action()` raises `reconnect_failed` and the policy closes (300 s). |
 
 Returns one action: absolute joint targets for a robot arm, in the same order
-and units as its observation (see [Models](/models)). With real-time chunking
+and units as its observation (see your robot's page). With real-time chunking
 (`policy.contract.rtc` is `"train_time"`), each request carries the actions still
 to execute, so chunks join without a jump; there is nothing to pass.
 
@@ -535,7 +535,7 @@ What `predict()` returns.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `actions` | `tuple[tuple[float, ...], ...]` | The chunk: one row per action, in order. Its size is on [Models](/models), for example 30 × 6 for `pi0.5-so101`. |
+| `actions` | `tuple[tuple[float, ...], ...]` | The chunk: one row per action, in order. Its size is on the model's page under [Models](/models), for example 30 × 6 for `pi0.5-so101`. |
 | `capture_time_ns` | `int` | When the observation was captured (`time.time_ns()`). Row 0 is the first action to execute after it; row `i` follows `i / policy.contract.action_hz` seconds later. |
 | `prefix_rows` | `int` | How many of your `committed_actions` start this chunk: exactly as you sent them, or guided toward them on a deployment with `"inference_time"`. 0 without them. |
 | `history_padded` | `int` | How many ticks of history the SDK filled in (an episode's start, or history you didn't pass). 0 for a complete history, and for models that don't read one. |

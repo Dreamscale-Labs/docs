@@ -31,29 +31,48 @@
       {
         "group": "Get started",
         "pages": [
-          "index",
-          "models"
+          "index"
         ]
       },
       {
-        "group": "Run on your robot",
+        "group": "Robots",
         "pages": [
           "robots/yam",
           "robots/so101",
           "robots/franka",
-          "robots/ur",
-          "robots/xarm7",
           "robots/openarm",
-          "python"
+          "robots/custom"
         ]
       },
       {
-        "group": "Improve your model",
+        "group": "Models",
+        "pages": [
+          "models",
+          "models/pi05",
+          "models/praxis-1",
+          "models/flux-3-action",
+          "models/verne-v05",
+          "models/isaac-05",
+          "models/molmoact2",
+          "models/gr00t-n17",
+          {
+            "group": "Other (experimental)",
+            "pages": [
+              "models/abc-vla",
+              "models/long-wam",
+              "models/xiaomi-robotics-1",
+              "models/flexpi"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "Fine-tune and evaluate",
         "pages": [
           "datasets",
           "training",
           "deployments",
-            "benchmarks"
+          "simulations"
         ]
       },
       {
@@ -151,11 +170,11 @@
     },
     {
       "source": "/sdk/overview",
-      "destination": "/python"
+      "destination": "/robots/custom"
     },
     {
       "source": "/python/run-a-policy",
-      "destination": "/python"
+      "destination": "/robots/custom"
     },
     {
       "source": "/sdk/model-contracts",
@@ -168,6 +187,22 @@
     {
       "source": "/reference/troubleshooting",
       "destination": "/troubleshooting"
+    },
+    {
+      "source": "/python",
+      "destination": "/robots/custom"
+    },
+    {
+      "source": "/benchmarks",
+      "destination": "/simulations"
+    },
+    {
+      "source": "/robots/ur",
+      "destination": "/robots/custom"
+    },
+    {
+      "source": "/robots/xarm7",
+      "destination": "/robots/custom"
     }
   ]
 }

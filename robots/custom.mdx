@@ -1,0 +1,99 @@
+---
+title: "Custom robots"
+description: "Run a model on a robot that isn't listed: fine-tune a base on your robot's demos, then drive the robot from Python."
+keywords: ["custom robot", "any robot", "your own robot", "Python SDK", "dreamscale.connect", "dreamscale.robot.observation", "next_action", "predict", "action chunk", "deployment", "LeRobot"]
+---
+
+Any robot can run a Dreamscale model from Python. Your code reads the cameras
+and joints and commands the robot; the model runs in the cloud. On an
+[SO-101](/robots/so101), [bimanual YAM](/robots/yam), [Franka](/robots/franka)
+or [OpenARM](/robots/openarm), the CLI needs no code.
+
+"Robot" is a loose word here. Models fine-tuned on Dreamscale have cleared
+cardboard with [a 1,930 kg excavator](https://www.dreamscalelabs.com/blog/excavate/)
+and driven [a Tesla around a cone course](https://drivingbench.com/). If it has
+cameras and takes commands, it counts.
+
+## What you need
+
+- Python 3.11 or newer, in a project (`uv init` makes one).
+- A Dreamscale account. Sign in once with `uv run dreamscale login`, or set
+  `DREAMSCALE_API_KEY` to a key from
+  [Settings → API keys](https://app.dreamscalelabs.com/dashboard/settings#api-keys).
+- Demos recorded on your robot as a LeRobot dataset (v2.x or v3.0): its cameras,
+  `observation.state` and `action`.
+
+## 1. Install the SDK
+
+```bash
+uv add dreamscale
+```
+
+`uv run python -c "import dreamscale; print(dreamscale.__version__)"` prints
+`{{sdkVersion}}` or newer.
+
+## 2. Fine-tune a model on your robot
+
+A shared model runs one robot type. For yours, fine-tune a base on your demos
+and deploy the result:
+
+```bash
+dreamscale datasets upload ./my-robot
+dreamscale train --dataset my-robot --base pi0.5
+dreamscale train deploy tr_...
+```
+
+Your dataset defines the robot: its cameras, and what its state and action
+hold. [Models](/models) lists the bases and [Training](/training) has the
+walkthrough. Already have a fine-tuned checkpoint? See
+[Deployments](/deployments).
+
+## 3. Drive your robot
+
+<Warning>
+  The robot will move. Enforce joint, speed and workspace limits locally, and
+  keep a physical e-stop within reach. Cloud inference does not replace your
+  robot's safety controller.
+</Warning>
+
+Call `next_action` once per control tick:
+
+```python
+import dreamscale
+
+policy = dreamscale.connect("your-org/my-robot")
+
+def read_observation():
+    # Your robot's code: read the frames and state.
+    top, left_wrist = ..., ...  # H×W×3 uint8 RGB frames
+    left_joints, left_gripper = ..., ...  # in your dataset's units
+    return dreamscale.robot.observation(
+        cameras={"base": top, "left_wrist": left_wrist},
+        state=[*left_joints, left_gripper],
+    )
+
+def send_to_robot(action):
+    # Your robot's code: apply the action, in your dataset's order and units.
+    ...
+
+while True:
+    send_to_robot(policy.next_action(read_observation(), instruction="pick up the red block"))
+```
+
+The deployment's dashboard page shows its camera keys and this loop filled in.
+Pass a new instruction to switch tasks. No robot yet?
+[Simulations](/simulations#from-python) has a snippet that runs as it is.
+
+## What the SDK handles
+
+The SDK checks each observation and names any wrong field. It prepares images,
+picks the fastest network path, and blends chunks so motion stays smooth. If the
+connection drops, it reconnects and holds the robot still; if no server answers
+within 5 minutes, `next_action()` raises `reconnect_failed`. After a minute idle, it
+frees the server until the next call. Sessions close when your program
+exits, or with `policy.close()`. In async code, use `await dreamscale.aconnect(...)`.
+`predict()` does none of this: it returns one action chunk for
+[your own executor](/reference/sdk#running-chunks-on-your-own-clock).
+
+Universal Robots and xArm 7 arms also have experimental CLI runners: see
+[`dreamscale run`](/reference/cli#dreamscale-run).

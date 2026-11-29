@@ -16,6 +16,8 @@ FENCE_RE = re.compile(
     re.DOTALL,
 )
 INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
+# A link to a page (`](/models/flux-3-action)`) names a page, not a model.
+PAGE_LINK_RE = re.compile(r"\]\(/[^)\s]*\)")
 VARIABLE_RE = re.compile(r"\{\{(?P<name>[A-Za-z][A-Za-z0-9]*)\}\}")
 FORBIDDEN_TEXT = {
     "Mintlify Starter Kit": "starter branding",
@@ -59,6 +61,9 @@ DOCUMENTED_MODELS = {
     "praxis-1-so101",
     # Amazon FAR's ABC-VLA on a bimanual YAM.
     "abc-vla-yam",
+    # Verne Robotics' Verne V0.5: the two catalog models released to every organization.
+    "verne-v0.5-libero",
+    "verne-v0.5-robotwin",
 }
 # Base models that `dreamscale train --base` and `deployments create --base` name in --help.
 BASE_MODELS = {
@@ -72,7 +77,7 @@ PREVIOUS_IDS = {"pi05-libero", "pi05-so101", "pi05-yam"}
 MODEL_ID_RE = re.compile(
     r"(?<![\w-])((?:molmoact2|pi0\.5|pi05|flux|perceptron|rho|lingbot|fastwam|rldx|xiaomi|cosmos3|"
     r"dreamzero|flexpi|long-wam|abc-vla)-[a-z0-9-]+|gr00t-[a-z0-9.-]*[a-z0-9]|praxis-[0-9]+-[a-z0-9-]*[a-z0-9]"
-    r"|isaac-0\.5-[a-z0-9-]*[a-z0-9])"
+    r"|isaac-0\.5-[a-z0-9-]*[a-z0-9]|verne-v0\.5-[a-z0-9-]*[a-z0-9]|verne-v05-[a-z0-9-]*[a-z0-9])"
 )
 # One way to do each thing: plain Markdown, the safety warning as the only callout,
 # at most one table per page (reference pages: one per command or function), and no images.
@@ -84,7 +89,7 @@ IMAGE_RE = re.compile(r"!\[[^\]]*\]\((?P<src>[^)\s]+)")
 TABLE_DIVIDER_RE = re.compile(r"(?m)^\|(?: *:?-{3,}:? *\|)+ *$")
 REFERENCE_DIR = "reference/"
 # The six main pages share a word budget, frontmatter excluded.
-MAIN_PAGES = ("index", "robots/so101", "robots/yam", "python", "models", "troubleshooting")
+MAIN_PAGES = ("index", "robots/so101", "robots/yam", "robots/custom", "models", "troubleshooting")
 MAIN_WORD_BUDGET = 2450
 
 
@@ -165,7 +170,7 @@ def main() -> int:
         undocumented = {
             model
             for line in lowered.splitlines()
-            for model in MODEL_ID_RE.findall(line)
+            for model in MODEL_ID_RE.findall(PAGE_LINK_RE.sub("", line))
             if model not in DOCUMENTED_MODELS | BASE_MODELS
             and not (model in PREVIOUS_IDS and "previous ids" in line)
         }

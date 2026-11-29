@@ -8,15 +8,15 @@ The documentation is organized around user jobs, one page each:
 
 - see a model work in two minutes (Quick start);
 - run a model on an SO-101 or a bimanual YAM;
-- call a model from your own Python code;
-- know what each model takes in and returns (Models);
+- run a model on any other robot, from your own Python code (Custom robots);
+- know what each model family runs on, returns, and takes to fine-tune and
+  deploy (Models, one page per family);
 - look up any command, option, function or parameter (CLI reference, SDK
   reference);
 - fix what just failed (Troubleshooting).
 
 Outside the main path, short pages cover datasets, training, deployments and
-cloud benchmarks, and each experimental robot (Franka, UR, xArm 7, OpenARM) has
-its own page.
+simulations, and each experimental robot (Franka, OpenARM) has its own page.
 
 The supported public integration surfaces are the Python SDK and CLI. This
 repository does not document internal control-plane, worker, infrastructure, or
@@ -53,8 +53,8 @@ python3 scripts/run_snippets.py
 `run_snippets.py` expects the Dreamscale version configured in `docs.json` to
 be installed in the active Python environment. It checks every `dreamscale`
 command against the CLI's `--help`, runs every Python block against the SDK with
-synthetic observations and a stand-in `connect`, and checks the Models table
-against the SDK's model contracts. It also checks every signature on the SDK
+synthetic observations and a stand-in `connect`, and checks each model family
+page's table against the SDK's model contracts. It also checks every signature on the SDK
 reference against the SDK, and that the CLI reference has a section for every
 public command listing each public option. After a CLI or SDK release, update
 the reference pages until it passes.

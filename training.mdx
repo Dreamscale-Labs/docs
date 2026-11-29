@@ -1,10 +1,10 @@
 ---
 title: "Training"
-description: "Fine-tune π0.5, FLUX.3 Action, GR00T N1.7, Praxis-1 or ABC-VLA on your robot's LeRobot dataset, then run it as a deployment."
-keywords: ["training", "fine-tune", "π0.5", "pi0.5", "FLUX.3 Action", "GR00T N1.7", "Praxis-1", "praxis-1-base", "ABC-VLA", "abc-vla-base", "LeRobot", "dataset", "dreamscale train", "control rate", "action chunk"]
+description: "Fine-tune π0.5, FLUX 3 Action, GR00T N1.7, Praxis-1 or ABC-VLA on your robot's LeRobot dataset, then run it as a deployment."
+keywords: ["training", "fine-tune", "π0.5", "pi0.5", "FLUX 3 Action", "GR00T N1.7", "Praxis-1", "praxis-1-base", "ABC-VLA", "abc-vla-base", "LeRobot", "dataset", "dreamscale train", "control rate", "action chunk"]
 ---
 
-Training fine-tunes π0.5, FLUX.3 Action, GR00T N1.7, Praxis-1 or ABC-VLA on your robot's demos, on our GPUs. Upload your dataset
+Training fine-tunes π0.5, FLUX 3 Action, GR00T N1.7, Praxis-1 or ABC-VLA on your robot's demos, on our GPUs. Upload your dataset
 once, train on it, and turn the result into a [deployment](/deployments) you can run.
 
 ## What you need
@@ -42,29 +42,20 @@ price without starting anything, add `--quote`. `dreamscale train create --help`
 you can set:
 batch size, learning rate, warm-up, checkpoint spacing and held-out evaluation. To weight
 episodes, or keep some frames' actions out of the loss, name a column with
-`--sample-weight` or `--loss-mask`. To fine-tune FLUX.3 Action from Black Forest
-Labs, use `--base flux-3-action-base`. Add `--rtc` too for real-time chunking
-(experimental): its deployment then continues each chunk from the actions the robot
-is still executing, so the arm doesn't jump where one chunk hands over to the next. To fine-tune
-Xiaomi-Robotics-1 from Xiaomi, use `--base xiaomi-robotics-1`; it trains with real-time chunking
-built in. It predicts one second of actions at your data's rate
-([to change it](#choose-its-rate-and-chunk)). A robot
-whose state and action are plain numbers trains it with `--input vector=vector.json`, holding
-`{"hold": "measured"}` or `{"hold": "zero"}`: your values as recorded, in their order.
-A robot that is only a mobile base, such as a car, trains Xiaomi-Robotics-1 on its
-velocities: add `--input mobile_base=base.json`, a file naming what your state and action hold, in
-their order, such as `{"components": ["wz", "vx"]}` (`vx` forward speed, `vy` sideways speed, `wz`
-yaw rate or steering). To fine-tune GR00T N1.7 from NVIDIA, use `--base gr00t-n1.7`. It takes up
-to 128 state values and 64 action values. FLUX.3 Action and GR00T N1.7 take up to 4 cameras: a
-fourth trains as a second scene camera (`--camera cam_low=extra_scene_1` places one yourself).
-To fine-tune Praxis-1 from Runway, use `--base praxis-1-base`. It takes any robot: 1 to 64 state
-values and 1 to 64 action values (the two may differ), 1 to 3 cameras (one base camera, up to two
-wrist cameras), recorded at 15 to 60 fps; a slower recording is refused before you pay. It acts
-at 15 Hz. It trains with Runway's
-recipe: you can set its length and learning rate, not its batch size, warm-up, schedule or
-checkpoint spacing. Add `--rtc` for real-time chunking (experimental). To fine-tune
-ABC-VLA from Amazon FAR, use `--base abc-vla-base`; it trains with real-time chunking built in,
-and its default length is still being tuned. For a private repo, run `dreamscale integrations hugging-face setup` once.
+`--sample-weight` or `--loss-mask`. For a private repo, run
+`dreamscale integrations hugging-face setup` once.
+
+### Choose a base
+
+`--base` names the model to fine-tune. Each base's page says what robots and
+cameras it takes, and what is particular to its runs:
+
+- `pi0.5`: [π0.5](/models/pi05)
+- `praxis-1-base`: [Praxis-1](/models/praxis-1)
+- `flux-3-action-base`: [FLUX 3 Action](/models/flux-3-action)
+- `gr00t-n1.7`: [GR00T N1.7](/models/gr00t-n17)
+- `abc-vla-base`: [ABC-VLA](/models/abc-vla)
+- `xiaomi-robotics-1`: [Xiaomi-Robotics-1](/models/xiaomi-robotics-1)
 
 ## 3. Deploy it
 
@@ -72,34 +63,16 @@ and its default length is still being tuned. For a private repo, run `dreamscale
 dreamscale train deploy tr_...
 ```
 
-The build takes a few minutes and prints the command that runs it on your robot.
-A FLUX.3 Action run on SO-101 or Bimanual YAM demos runs with
-`dreamscale run so101 --deployment <name>` or `dreamscale run yam --deployment <name>`;
-other FLUX.3 Action deployments run from
-Python with `dreamscale.connect("flux-3-action-base", deployment="<name>")`.
-A Xiaomi-Robotics-1 run on Bimanual YAM demos runs with `dreamscale run yam --deployment <name>`;
-other robots connect from Python with `dreamscale.connect("xiaomi-robotics-1", deployment="<name>")`.
-Its downloaded folder (`dreamscale train download`) deploys as it is too:
-`dreamscale deployments create ./folder`. `predict()` returns the whole action chunk, and the
-robot (`next_action()` or `dreamscale run`) executes its first two thirds of a second (20 actions
-at 30 fps). To set another number, add `--executed 3` to `train deploy`.
-A vector robot sends its state values as recorded, in their order. Between chunks it holds its
-measured values (`measured`, which needs a state as wide as its action) or zeros (`zero`).
-A mobile base sends the same state values as its dataset, in the same order, and each action
-comes back in that order too. Between chunks it holds still (zero velocity), so a vehicle stops.
-On a vehicle, execute the first 2–3 actions of each action chunk, then ask for the next.
-A GR00T N1.7 run on SO-101 or Bimanual YAM demos runs with `dreamscale run so101 --deployment <name>`
-or `dreamscale run yam --deployment <name>`; other robots, and runs with a fourth camera, connect
-from Python with `dreamscale.connect("gr00t-n1.7", deployment="<name>")`.
-A Praxis-1 deployment runs from Python on any robot, with
-`dreamscale.connect("praxis-1-base", deployment="<name>")`.
-An ABC-VLA run on Bimanual YAM demos runs with `dreamscale run yam --deployment <name>`;
-other robots connect from Python with `dreamscale.connect("abc-vla-base", deployment="<name>")`.
+The build takes a few minutes and prints the command that runs it on your robot:
+`dreamscale run` on an SO-101 or Bimanual YAM where the base has it, Python on any
+other robot (see [Custom robots](/robots/custom)). Each [base's page](#choose-a-base)
+says which. A run's downloaded folder (`dreamscale train download`) deploys as it is
+too: `dreamscale deployments create ./folder`.
 To rename it or keep it warm, see [Deployments](/deployments).
 
 ## Choose its rate and chunk
 
-π0.5, FLUX.3 Action, GR00T N1.7, ABC-VLA and Xiaomi-Robotics-1 act at your recording's own rate
+π0.5, FLUX 3 Action, GR00T N1.7, ABC-VLA and Xiaomi-Robotics-1 act at your recording's own rate
 by default. You can choose another rate, and how many actions each action chunk holds:
 
 ```bash
@@ -117,7 +90,7 @@ their last command. The chunk is a number of actions, `{"rows": 15}`, or a lengt
 | Base | Actions in a chunk | Without `chunk` |
 | --- | --- | --- |
 | π0.5 | 2–50 | one second, at most 50 (`pi0.5-rtc-yam`: 30) |
-| FLUX.3 Action | 1–100 | 1.4 seconds (42 at 30 Hz), at most 100 |
+| FLUX 3 Action | 1–100 | 1.4 seconds (42 at 30 Hz), at most 100 |
 | GR00T N1.7 | 1–40 | 16 |
 | ABC-VLA | 1–60 | one second |
 | Xiaomi-Robotics-1 | 4–60 | one second |
@@ -129,7 +102,7 @@ Python, even on SO-101 or Bimanual YAM demos.
 
 ## Fit your camera frames
 
-FLUX.3 Action and Praxis-1 see each camera frame at a fixed size. By default FLUX.3 Action
+FLUX 3 Action and Praxis-1 see each camera frame at a fixed size. By default FLUX 3 Action
 stretches the frame to that size and Praxis-1 crops its centre. To keep the whole frame without
 stretching it, letterbox it: the frame is scaled to fit and padded with black.
 
@@ -160,7 +133,7 @@ A deployment made from a run starts from the checkpoint it serves. A checkpoint 
 imported trains on its model's recipe: a π0.5 checkpoint (openpi or LeRobot), a FLUX.3
 Action export or a Xiaomi-Robotics-1 checkpoint. Import one from Hugging Face or a folder with
 `dreamscale deployments create` first. The quote checks the state and action widths,
-and the run checks the rest (for FLUX.3 Action, the cameras and timing) before any GPU
+and the run checks the rest (for FLUX 3 Action, the cameras and timing) before any GPU
 time. Normalization is kept where your data agrees with the checkpoint's, and the
 quote says which.
 

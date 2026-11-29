@@ -1,0 +1,21 @@
+---
+title: "Isaac 0.5"
+description: "Perceptron's Isaac 0.5 on Dreamscale: shared models for the SO-101, bimanual YAM and LIBERO."
+keywords: ["Isaac 0.5", "Perceptron", "isaac-0.5-so101", "isaac-0.5-yam", "isaac-0.5-libero", "SO-101", "bimanual YAM", "LIBERO"]
+---
+
+Isaac 0.5 is Perceptron's robot model.
+
+## Shared models
+
+| Model | Robot | Chunk × values | Rate |
+| --- | --- | --- | --- |
+| `isaac-0.5-so101` | [SO-101](/robots/so101) | 60 × 6 | 30 Hz |
+| `isaac-0.5-yam` | [Bimanual YAM](/robots/yam) | 60 × 14 | 30 Hz |
+| `isaac-0.5-libero` | [LIBERO simulator](/simulations) | 8 × 7 | 20 Hz |
+
+```bash
+dreamscale run yam --model isaac-0.5-yam
+```
+
+To fine-tune on your own robot, pick a base on [Training](/training).

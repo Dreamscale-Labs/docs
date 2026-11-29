@@ -81,12 +81,37 @@ dreamscale robots yam release
 
 ## Models
 
-- `molmoact2-bimanual-yam`: MolmoAct2.
-- `pi0.5-bimanualyam`: π0.5.
-- `praxis-1-yam`: Praxis-1. Write tasks as "Pick up the X from the center of the
-  table, then place the X in the Y".
-- `abc-vla-yam`: ABC-VLA.
-- `isaac-0.5-yam`: Isaac 0.5.
+- `molmoact2-bimanual-yam`: [MolmoAct2](/models/molmoact2).
+- `pi0.5-bimanualyam`: [π0.5](/models/pi05).
+- `praxis-1-yam`: [Praxis-1](/models/praxis-1). Write tasks as "Pick up the X
+  from the center of the table, then place the X in the Y".
+- `abc-vla-yam`: [ABC-VLA](/models/abc-vla).
+- `isaac-0.5-yam`: [Isaac 0.5](/models/isaac-05).
 
 `dreamscale models list` shows yours.
 Stuck? See [Troubleshooting](/troubleshooting).
+
+## From Python
+
+For your own control loop, build each observation with the YAM helper and call
+`policy.next_action(observation, instruction=...)` once per control tick:
+
+```python
+observation = dreamscale.yam.observation(
+    top_frame=top,
+    left_frame=left_wrist,
+    right_frame=right_wrist,
+    left_joint_positions=left_joints,    # 6 values, radians
+    left_gripper=left_gripper,           # 0 closed to 1 open
+    right_joint_positions=right_joints,  # 6 values, radians
+    right_gripper=right_gripper,         # 0 closed to 1 open
+)
+```
+
+- Frames are H×W×3 `uint8` RGB, any size.
+- Actions are 14 absolute targets: left joints 1–6, left gripper, right joints
+  1–6, right gripper.
+- Grippers are continuous: don't threshold them.
+
+[Custom robots](/robots/custom#what-the-sdk-handles) says what the SDK does for
+you.

@@ -1,0 +1,29 @@
+---
+title: "Verne V0.5"
+description: "Verne Robotics' Verne V0.5 on Dreamscale: shared models for LIBERO and RoboTwin."
+keywords: ["Verne V0.5", "V0.5", "Verne Robotics", "verne-v0.5-libero", "verne-v0.5-robotwin", "LIBERO", "RoboTwin", "end-effector pose"]
+---
+
+Verne V0.5 is Verne Robotics' robot model. It plans end-effector poses at
+30 Hz.
+
+## Shared models
+
+| Model | Robot | Chunk × values | Rate |
+| --- | --- | --- | --- |
+| `verne-v0.5-libero` | [LIBERO simulator](/simulations) | 18 × 11 | 30 Hz |
+| `verne-v0.5-robotwin` | RoboTwin simulator | 18 × 21 | 30 Hz |
+
+```bash
+dreamscale sim libero --model verne-v0.5-libero --task-id libero_spatial/0
+```
+
+- Each action is absolute end-effector poses, 10 values per arm (position in
+  metres, two rows of the rotation matrix, the jaw opening), then the task's
+  progress.
+- `dreamscale sim libero` runs Verne's own LIBERO loop and turns those poses
+  into LIBERO's 20 Hz actions.
+- `verne-v0.5-robotwin` connects from Python:
+  `dreamscale.connect("verne-v0.5-robotwin")`.
+
+To fine-tune on your own robot, pick a base on [Training](/training).

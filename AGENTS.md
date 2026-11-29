@@ -21,11 +21,18 @@ redirects in `docs.json`. Merging to `main` publishes to docs.dreamscalelabs.com
 ## Structure
 
 - The sidebar groups pages by what the reader wants to do, never by interface:
-  Get started, Run on your robot (one CLI page per robot, then Python for any
-  other robot), Improve your model, References, Help.
-- Models is the one catalog of which model runs on which robot. A new robot is
-  one page under Run on your robot; a new model is one row in Models and one
-  line on its robot page.
+  Get started, Robots (one CLI page per robot, then Custom robots for any other
+  robot, from Python), Models (an overview, then one page per model family: the
+  main families first, the rest under Other (experimental)), Fine-tune and
+  evaluate, References, Help.
+- A model family's page (`models/<family>.mdx`) is the one place for that
+  family: its Shared models table, then what is particular to fine-tuning and
+  deploying it. Training and Deployments hold only what every base shares.
+- A new model is one row on its family's page and one line on its robot page. A
+  new family is one page and one row on Models. A new robot is one page under
+  Robots.
+- A robot's joint order, units and observation helper live on its robot page
+  (From Python); a simulator's live on Simulations.
 - One page per task. Where the CLI and Python both work, show the CLI command
   first, then the Python line.
 - The CLI and SDK references list every public command, option, function, and

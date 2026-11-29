@@ -1,0 +1,42 @@
+---
+title: "ABC-VLA"
+description: "Amazon FAR's ABC-VLA on Dreamscale: the shared bimanual YAM model, and how to fine-tune and deploy your own."
+keywords: ["ABC-VLA", "Amazon FAR", "abc-vla-yam", "abc-vla-base", "bimanual YAM", "ABC simulator", "fine-tune", "deployment"]
+---
+
+ABC-VLA is Amazon FAR's robot model.
+
+## Shared models
+
+| Model | Robot | Chunk × values | Rate |
+| --- | --- | --- | --- |
+| `abc-vla-yam` | [Bimanual YAM](/robots/yam), [ABC simulator](/simulations) | 20 × 14 | 30 Hz |
+
+```bash
+dreamscale run yam --model abc-vla-yam
+```
+
+## Fine-tune
+
+```bash
+dreamscale train --dataset towel-fold --base abc-vla-base
+```
+
+- It trains with real-time chunking built in.
+- Its default length is still being tuned.
+- It acts at your recording's rate and predicts one second of actions.
+  [Training](/training#choose-its-rate-and-chunk) changes both.
+
+## Deploy
+
+```bash
+dreamscale train deploy tr_...
+```
+
+- A run on bimanual YAM demos runs with `dreamscale run yam --deployment <name>`.
+- Other robots connect from Python:
+  `dreamscale.connect("abc-vla-base", deployment="<name>")`.
+
+To deploy a fine-tune made with Amazon FAR's code, pass its `.pt` file, or a
+folder or repo holding it, to `dreamscale deployments create` with
+`--base abc-vla-base`. See [Deployments](/deployments).

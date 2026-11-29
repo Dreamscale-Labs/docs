@@ -1,0 +1,26 @@
+---
+title: "Long-WAM"
+description: "NVIDIA's Long-WAM on Dreamscale: shared models for LIBERO and RoboCasa365, and how to deploy a bimanual YAM fine-tune."
+keywords: ["Long-WAM", "NVIDIA", "long-wam-libero", "long-wam-robocasa365", "long-wam-yam", "LIBERO", "RoboCasa365", "deployment"]
+---
+
+Long-WAM is NVIDIA's robot model.
+
+## Shared models
+
+| Model | Robot | Chunk × values | Rate |
+| --- | --- | --- | --- |
+| `long-wam-libero` | [LIBERO simulator](/simulations) | 32 × 7 | 20 Hz |
+| `long-wam-robocasa365` | [RoboCasa365 simulator](/simulations) | 32 × 12 | 20 Hz |
+
+```bash
+dreamscale sim libero --model long-wam-libero --task-id libero_spatial/0
+```
+
+`long-wam-libero` runs in `dreamscale sim libero` only.
+
+## Deploy a checkpoint
+
+To deploy a Long-WAM-YAM fine-tune for the bimanual YAM, pass its `model.pt`,
+`config.yaml` and `dataset_stats.json` to `dreamscale deployments create` with
+`--base long-wam-yam`. See [Deployments](/deployments).
