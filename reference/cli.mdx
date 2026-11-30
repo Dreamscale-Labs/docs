@@ -680,7 +680,7 @@ dreamscale deployments create REPO [OPTIONS]
 | `--rtc TEXT` | detected | π0.5: `off`, `test-time` or `trained`. Praxis-1: `off`; an export trained with `--rtc` serves `trained` by default. |
 | `--rtc-max-delay INTEGER` | — | π0.5: the delay trained RTC was trained with, 1–15. |
 | `--steps INTEGER` | `10` | ABC-VLA: denoising steps per chunk. |
-| `--rtc-prefix INTEGER` | `4` | Trained RTC: at most this many planned actions pinned per request, within what the checkpoint was trained on. |
+| `--rtc-prefix INTEGER` | by base | Trained RTC: at most this many planned actions pinned per request, within what the checkpoint was trained on. ABC-VLA defaults to 4; MolmoAct2 defaults to 15, or the checkpoint's trained limit if lower. |
 | `--revision TEXT` | default branch | Branch, tag or commit. |
 | `--hf-token TEXT` | `HF_TOKEN`, else your connected account | Hugging Face token for this request. |
 | `--region TEXT` | `auto` | Where it serves: a region id (`us-west`, `us-central`, `us-east`, `uk`, `eu-west`, `japan`, `india`, `australia`), or `auto`: the nearest one its base serves, measured from this machine. |
@@ -690,6 +690,11 @@ dreamscale deployments create REPO [OPTIONS]
 | `--no-wait` | off | Return once the build starts. |
 | `--official TEXT` | — | Instead of a repo: one of the base's own published checkpoints by name. `deployments list` shows them. |
 | `--arm TEXT` | both | A custom robot with one arm: `right`. |
+| `--gripper-range TEXT` | by preset | A custom robot's closed:open gripper range in its own units. Repeat left then right for two arms. |
+| `--ee-frame TEXT` | by preset | The frame ID for your robot's end-effector poses. |
+| `--asset-id TEXT` | detected | π0.5 openpi: which normalization statistics to use when the checkpoint has multiple assets. |
+| `--joint-frame TEXT` | `as_recorded` | MolmoAct2 SO-101: `as_recorded` or `molmoact2_legacy`. |
+| `--tag TEXT` | detected | MolmoAct2: the tag to use from `norm_stats.json` when the export has multiple entries. |
 
 ```bash
 dreamscale deployments create hf://your-org/towel-fold --preset bimanual_yam --slug towel-fold
@@ -772,7 +777,7 @@ dreamscale deployments rtc DEPLOYMENT METHOD [OPTIONS]
 | Argument or option | Default | Description |
 | --- | --- | --- |
 | `METHOD` | — | `off`, `test-time` or `trained`. FLUX 3 Action, ABC-VLA, Xiaomi-Robotics-1, Praxis-1 and MolmoAct2: `off` or `trained`. |
-| `--max-delay INTEGER` | — | π0.5: the delay trained RTC was trained with, 1–15. FLUX 3 Action: the most committed actions kept per request; by default all its run trained. Praxis-1: the same, in steps of 4. ABC-VLA: the most committed actions kept per request, at most 15; by default 4, or all its checkpoint trained if fewer. MolmoAct2: the most committed actions kept per request, at most 15; by default 4, or all its checkpoint trained if fewer. Xiaomi-Robotics-1: the most committed actions kept per request, at most 6; by default all its checkpoint trained. |
+| `--max-delay INTEGER` | — | π0.5: the delay trained RTC was trained with, 1–15. FLUX 3 Action: the most committed actions kept per request; by default all its run trained. Praxis-1: the same, in steps of 4. ABC-VLA: the most committed actions kept per request, at most 15; by default 4, or all its checkpoint trained if fewer. MolmoAct2: the most committed actions kept per request, at most 15; by default all its checkpoint trained, up to 15. Xiaomi-Robotics-1: the most committed actions kept per request, at most 6; by default all its checkpoint trained. |
 
 ### dreamscale deployments fallback
 
