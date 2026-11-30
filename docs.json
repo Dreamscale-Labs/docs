@@ -61,7 +61,8 @@
               "models/abc-vla",
               "models/long-wam",
               "models/xiaomi-robotics-1",
-              "models/flexpi"
+              "models/flexpi",
+              "models/bagel-robotics-1"
             ]
           }
         ]
