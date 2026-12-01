@@ -1,7 +1,7 @@
 ---
 title: "Verne V0.5"
-description: "Verne Robotics' Verne V0.5 on Dreamscale: shared models for LIBERO and RoboTwin."
-keywords: ["Verne V0.5", "V0.5", "Verne Robotics", "verne-v0.5-libero", "verne-v0.5-robotwin", "LIBERO", "RoboTwin", "end-effector pose"]
+description: "Verne Robotics' Verne V0.5 on Dreamscale: shared models for LIBERO and RoboTwin, and how to deploy your own checkpoint."
+keywords: ["Verne V0.5", "V0.5", "Verne Robotics", "verne-v0.5-libero", "verne-v0.5-robotwin", "LIBERO", "RoboTwin", "end-effector pose", "verne-v05-base", "deployment"]
 ---
 
 Verne V0.5 is Verne Robotics' robot model. It plans end-effector poses at
@@ -26,4 +26,24 @@ dreamscale sim libero --model verne-v0.5-libero --task-id libero_spatial/0
 - `verne-v0.5-robotwin` connects from Python:
   `dreamscale.connect("verne-v0.5-robotwin")`.
 
-To fine-tune on your own robot, pick a base on [Training](/training).
+## Deploy
+
+Push your checkpoint to Hugging Face as `vernerobotics/v0.5-base` lays it out
+(`config.json` and one `model.safetensors` holding its normalizer), then:
+
+```bash
+dreamscale deployments create hf://your-org/verne-towel --base verne-v05-base --slug verne-towel
+dreamscale run yam --deployment verne-towel
+```
+
+- It runs a bimanual YAM by default: `dreamscale run yam` turns the arms' joints
+  into end-effector poses and back.
+- Other robots send their own end-effector poses from Python:
+  `dreamscale.connect("verne-v05-base", deployment="<name>")`. Create it with
+  `--preset custom`, `--camera <key>=camera_0` (left wrist), `camera_1` (right
+  wrist) and `camera_2` (head), `--arm right` for one arm, and `--ee-frame`
+  and `--gripper-range` for your robot.
+- `--official base`, `robotwin` or `libero` deploys one of Verne's own
+  checkpoints instead of a repo.
+
+See [Deployments](/deployments).
