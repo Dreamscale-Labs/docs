@@ -1,7 +1,7 @@
 ---
 title: "Isaac 0.5"
-description: "Perceptron's Isaac 0.5 on Dreamscale: shared models for the SO-101, bimanual YAM and LIBERO."
-keywords: ["Isaac 0.5", "Perceptron", "isaac-0.5-so101", "isaac-0.5-yam", "isaac-0.5-libero", "SO-101", "bimanual YAM", "LIBERO"]
+description: "Perceptron's Isaac 0.5 on Dreamscale: shared models for the SO-101, bimanual YAM and LIBERO, and how to fine-tune and deploy your own."
+keywords: ["Isaac 0.5", "Perceptron", "isaac-0.5-so101", "isaac-0.5-yam", "isaac-0.5-libero", "SO-101", "bimanual YAM", "LIBERO", "isaac0.5", "fine-tune", "deployment"]
 ---
 
 Isaac 0.5 is Perceptron's robot model.
@@ -18,4 +18,37 @@ Isaac 0.5 is Perceptron's robot model.
 dreamscale run yam --model isaac-0.5-yam
 ```
 
-To fine-tune on your own robot, pick a base on [Training](/training).
+## Fine-tune
+
+```bash
+dreamscale train --dataset towel-fold --base isaac0.5
+```
+
+- It takes up to 4 cameras, 128 state values and 64 action values.
+- `--base isaac-0.5-yam` or `--base isaac-0.5-so101` starts from that robot's
+  shared model instead. Its demos must come from that robot, with every one of
+  its cameras.
+
+## Deploy
+
+```bash
+dreamscale train deploy tr_...
+```
+
+- A run on SO-101 or bimanual YAM demos runs with
+  `dreamscale run so101 --deployment <name>` or
+  `dreamscale run yam --deployment <name>`.
+- Other robots connect from Python:
+  `dreamscale.connect("isaac0.5", deployment="<name>")`.
+
+To deploy a fine-tune made elsewhere, push it to Hugging Face as
+`PerceptronAI/Isaac-0.5` lays it out (safetensors, at most 160 GB), then:
+
+```bash
+dreamscale deployments inspect hf://your-org/isaac-towel --base isaac0.5
+dreamscale deployments create hf://your-org/isaac-towel --base isaac0.5 --preset so101
+```
+
+`inspect` lists the presets the checkpoint's statistics cover and, for any
+other robot, the flags to pass. The build takes about 15 minutes. See
+[Deployments](/deployments).
