@@ -971,7 +971,7 @@ dreamscale train --dataset DATASET --base BASE [OPTIONS]
 | `--yes`, `-y` | off | Accept the quote without asking. |
 | `--no-wait` | off | Return once the run starts. |
 | `--json` | off | Print the run (with `--quote`, the quote) as JSON. |
-| `--no-clean` | off | Train every episode as recorded. By default, auto-clean cuts out faulty stretches, trims idle starts and ends, and drops episodes that can't be trained on. |
+| `--no-clean` | off | Skip heuristic cleaning and idle trimming. Structural checks still run, so damaged recordings may still be rejected. |
 | `--state TEXT` | `observation.state` | The state's columns, joined in order (`a+b`). |
 | `--action TEXT` | `action` | The action's columns, joined in order (`a+b`). |
 | `--ee-state COLUMNS` | — | For a base that learns end-effector poses: the measured pose columns, each arm's xyz then its rotation (`a+b`, or `column[0-8,10-18]`). With `--ee-action` and `--ee-rotation`. |
