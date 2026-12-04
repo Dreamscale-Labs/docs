@@ -65,11 +65,11 @@ DOCUMENTED_MODELS = {
     "verne-v0.5-libero",
     "verne-v0.5-robotwin",
 }
-# Base models that `dreamscale train --base` and `deployments create --base` name in --help.
+# Base models that `dreamscale train --base` and `deployments create --base` take.
 BASE_MODELS = {
     "flux-3-action-base", "pi0.5-rtc-yam", "xiaomi-robotics-1", "gr00t-n1.7", "long-wam-yam",
     "praxis-1-base",
-    "abc-vla-base",
+    "abc-vla-base", "molmoact2-base", "isaac0.5", "verne-v05-base",
     "bagel-robotics-1-base",
 }
 # The previous pi0.5 ids stay valid as permanent aliases. Only a line that says

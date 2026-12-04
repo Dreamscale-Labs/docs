@@ -23,13 +23,13 @@ dreamscale train --dataset towel-fold --base bagel-robotics-1-base
   and `--ee-action`, their rotation with `--ee-rotation` (`quat_xyzw`,
   `quat_wxyz`, `matrix`, `axis_angle` or `rot6d`), and each arm's gripper as
   `--state` and `--action`.
-- It reads a head camera and up to two wrist cameras. Map them to the `base`,
-  `left_wrist` and `right_wrist` slots, such as
+- It needs a head camera and reads up to two wrist cameras, one an arm. Map
+  them to the `base`, `left_wrist` and `right_wrist` slots, such as
   `--camera head=base --camera wrist=right_wrist`. A wrist camera you don't
   have is black.
 - It trains with its own recipe: you can set its length and learning rate only.
-- Its checkpoints can't be downloaded or exported: `dreamscale train download`
-  refuses them.
+- Its checkpoints can't be downloaded, exported or pushed to Hugging Face:
+  they run only as your deployments on Dreamscale.
 
 ## Deploy
 
