@@ -479,6 +479,7 @@ SERVER_CONTRACTS = {"abc-vla-yam": (20, 14, 30.0), "isaac-0.5-yam": (60, 14, 30.
                     "verne-v0.5-libero": (18, 11, 30.0), "verne-v0.5-robotwin": (18, 21, 30.0)}
 
 
+SHARED_MODELS_RE = re.compile(r"^## Shared models$", re.M)
 MODEL_ROW_RE = re.compile(r"^\| `([a-z0-9.-]+)` \| [^|]+ \| (\d+) × (\d+) \| (\d+) Hz \|$", re.M)
 
 
@@ -500,7 +501,8 @@ def check_models_table(report: Report) -> None:
     if not pages:
         report.fail("models/", "model family pages", "none found")
     for page, rows in pages.items():
-        if not rows:
+        # A family with no shared model (fine-tune and deploy only) has no Shared models section.
+        if not rows and SHARED_MODELS_RE.search((ROOT / page).read_text()):
             report.fail(page, "Shared models table", "no rows found")
         for model, documented in rows:
             if model in SERVER_CONTRACTS:

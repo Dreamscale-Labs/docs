@@ -70,6 +70,7 @@ BASE_MODELS = {
     "flux-3-action-base", "pi0.5-rtc-yam", "xiaomi-robotics-1", "gr00t-n1.7", "long-wam-yam",
     "praxis-1-base",
     "abc-vla-base", "molmoact2-base", "isaac0.5", "verne-v05-base",
+    "bagel-robotics-1-base",
 }
 # The previous pi0.5 ids stay valid as permanent aliases. Only a line that says
 # "previous ids" may name them; anywhere else they fail as undocumented.
@@ -77,6 +78,7 @@ PREVIOUS_IDS = {"pi05-libero", "pi05-so101", "pi05-yam"}
 MODEL_ID_RE = re.compile(
     r"(?<![\w-])((?:molmoact2|pi0\.5|pi05|flux|perceptron|rho|lingbot|fastwam|rldx|xiaomi|cosmos3|"
     r"dreamzero|flexpi|long-wam|abc-vla)-[a-z0-9-]+|gr00t-[a-z0-9.-]*[a-z0-9]|praxis-[0-9]+-[a-z0-9-]*[a-z0-9]"
+    r"|bagel-robotics-[0-9]+-[a-z0-9-]*[a-z0-9]"
     r"|isaac-0\.5-[a-z0-9-]*[a-z0-9]|verne-v0\.5-[a-z0-9-]*[a-z0-9]|verne-v05-[a-z0-9-]*[a-z0-9])"
 )
 # One way to do each thing: plain Markdown, the safety warning as the only callout,

@@ -1,0 +1,52 @@
+---
+title: "Bagel-Robotics-1"
+description: "Bagel Labs' Bagel-Robotics-1 on Dreamscale: fine-tune it on your robot's demos, then deploy the run and drive your robot from Python."
+keywords: ["Bagel-Robotics-1", "Bagel Labs", "BR1", "bagel-robotics-1-base", "fine-tune", "deployment", "25 Hz", "end-effector poses", "next_action"]
+---
+
+[Bagel-Robotics-1](https://github.com/bageldotcom/Bagel-Robotics-1) is
+[Bagel Labs'](https://www.bagel.com/) model, served on Dreamscale under a
+partnership with Bagel Labs; its weights stay on Dreamscale.
+
+It has no shared model: fine-tune it on your robot's demos, then deploy the run.
+
+## Fine-tune
+
+```bash
+dreamscale train --dataset towel-fold --base bagel-robotics-1-base
+```
+
+- Record at 25 fps or more. It acts at 25 Hz: a faster recording is placed on
+  that rate by time.
+- Its state and action are 1 to 16 values, such as joint positions, or one or
+  two arms' end-effector poses. For poses, name the columns with `--ee-state`
+  and `--ee-action`, their rotation with `--ee-rotation` (`quat_xyzw`,
+  `quat_wxyz`, `matrix`, `axis_angle` or `rot6d`), and each arm's gripper as
+  `--state` and `--action`.
+- It needs a head camera and reads up to two wrist cameras, one an arm. Map
+  them to the `base`, `left_wrist` and `right_wrist` slots, such as
+  `--camera head=base --camera wrist=right_wrist`. A wrist camera you don't
+  have is black.
+- It trains with its own recipe: you can set its length and learning rate only.
+- Its checkpoints can't be downloaded, exported or pushed to Hugging Face:
+  they run only as your deployments on Dreamscale.
+
+## Deploy
+
+```bash
+dreamscale train deploy tr_...
+```
+
+- A deployment comes only from your own Bagel-Robotics-1 runs, never from
+  Hugging Face or a folder.
+- It runs from Python, on any robot:
+  `dreamscale.connect("bagel-robotics-1-base", deployment="<name>")`. The
+  deployment's dashboard page shows its camera keys. Send the state as your
+  dataset recorded it; actions come back the same way.
+- Drive it with `next_action()`. The model reads the episode's earlier frames,
+  and `next_action()` sends each step's frames while your robot runs it.
+- Each action chunk holds 32 actions: your robot runs the first 16, then the
+  model plans again.
+- Each of its servers runs one robot on an H100, and a server's first start
+  takes a few minutes, so [keep it warm](/deployments#3-keep-it-warm-optional)
+  before your robot needs it.

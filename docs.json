@@ -21,7 +21,7 @@
     "dark": "/logo/dark.svg"
   },
   "variables": {
-    "sdkVersion": "0.1.0a391",
+    "sdkVersion": "0.1.0a392",
     "dashboardUrl": "https://app.dreamscalelabs.com",
     "docsUrl": "https://docs.dreamscalelabs.com",
     "supportEmail": "team@dreamscalelabs.com"
@@ -61,7 +61,8 @@
               "models/abc-vla",
               "models/long-wam",
               "models/xiaomi-robotics-1",
-              "models/flexpi"
+              "models/flexpi",
+              "models/bagel-robotics-1"
             ]
           }
         ]
