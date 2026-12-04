@@ -84,8 +84,9 @@ dreamscale train --dataset towel-fold --base pi0.5 --input rate=rate.json --inpu
 
 The rate is a whole number of Hz, up to your recording's own rate: nothing is upsampled. Your
 recording is placed on that rate by time: at 15 Hz, a 30 fps recording keeps every second frame.
-Where a step falls between two recorded frames, its actions are interpolated and grippers hold
-their last command. The chunk is a number of actions, `{"rows": 15}`, or a length,
+Between recorded frames, actions usually interpolate. Grippers and detected jumps hold the
+previous value; a rare jump can also hold related actions together.
+The chunk is a number of actions, `{"rows": 15}`, or a length,
 `{"seconds": 1}`, which becomes the nearest number of actions at the run's rate.
 
 | Base | Actions in a chunk | Without `chunk` |
