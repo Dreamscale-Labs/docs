@@ -8,9 +8,10 @@ redirects in `docs.json`. Merging to `main` publishes to docs.dreamscalelabs.com
 
 - Document only behavior verified against the published `dreamscale` package
   (`sdkVersion` in `docs.json`) and the current production model catalog.
-- Document only the shared launch models. `DOCUMENTED_MODELS` and `BASE_MODELS`
-  in `scripts/check_content.py` are that list: add an id there in the same change
-  that documents it, and name beta models as beta on their page.
+- Document only released shared models and bases available to users for
+  fine-tuning or deployment. Add new ids to `DOCUMENTED_MODELS` (shared) or
+  `BASE_MODELS` (base) in `scripts/check_content.py` in the same change, and name
+  beta models as beta on their page.
 - Model ids are irregular (`pi0.5-bimanualyam`, `molmoact2-bimanual-yam`,
   `pi0.5-libero`): copy them exactly, never normalise them.
 - Write for a first-time user: no legacy names, migrations, or version
@@ -26,11 +27,12 @@ redirects in `docs.json`. Merging to `main` publishes to docs.dreamscalelabs.com
   main families first, the rest under Other (experimental)), Fine-tune and
   evaluate, References, Help.
 - A model family's page (`models/<family>.mdx`) is the one place for that
-  family: its Shared models table, then what is particular to fine-tuning and
-  deploying it. Training and Deployments hold only what every base shares.
-- A new model is one row on its family's page and one line on its robot page. A
-  new family is one page and one row on Models. A new robot is one page under
-  Robots.
+  family. Start with its Shared models table, or say it has no shared model;
+  then cover what is particular to fine-tuning and deploying it. Training and
+  Deployments hold only what every base shares.
+- A new shared model is one row on its family's page and one line on its robot
+  page. A new family is one page and one row on Models. A new robot is one page
+  under Robots.
 - A robot's joint order, units and observation helper live on its robot page
   (From Python); a simulator's live on Simulations.
 - One page per task. Where the CLI and Python both work, show the CLI command
@@ -62,8 +64,7 @@ redirects in `docs.json`. Merging to `main` publishes to docs.dreamscalelabs.com
 CI (`.github/workflows/validate.yml`) runs the five commands in `README.md`
 § Validation; run them locally with `dreamscale==<sdkVersion>` installed.
 `scripts/check_content.py` enforces frontmatter, the one-callout, one-table, and
-no-image rules, the launch-model list, and the main-page word budget.
+no-image rules, the model id allowlists, and the main-page word budget.
 `scripts/run_snippets.py` checks every `dreamscale` command against `--help` and
-runs every Python block, except one titled with an SDK name
-(```` ```python dreamscale.connect ````), which is a stub `def` checked as that
-function's signature.
+runs Python blocks against the SDK, except blocks that start paid work. A
+Python block titled with an SDK name is checked as a signature, not run.
