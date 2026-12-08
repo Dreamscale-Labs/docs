@@ -64,6 +64,8 @@ DOCUMENTED_MODELS = {
     # Verne Robotics' Verne V0.5: the two catalog models released to every organization.
     "verne-v0.5-libero",
     "verne-v0.5-robotwin",
+    # Bagel Labs' Bagel-Robotics-1 on a bimanual YAM.
+    "bagel-robotics-1-yam",
 }
 # Base models that `dreamscale train --base` and `deployments create --base` take.
 BASE_MODELS = {
