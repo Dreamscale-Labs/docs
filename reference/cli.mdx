@@ -675,6 +675,8 @@ dreamscale deployments create REPO [OPTIONS]
 | `--horizon INTEGER` | `50` | π0.5: actions the model predicts per chunk. |
 | `--executed INTEGER` | the horizon | π0.5: actions executed per chunk. Praxis-1: actions the robot runs before asking again, 1–21 (default 21). |
 | `--token-length INTEGER` | `200` | π0.5: prompt length in tokens. |
+| `--image-resize TEXT` | detected | π0.5: how frames are resized, `letterbox224` or `center_crop224`. |
+| `--clip-state / --no-clip-state` | detected | π0.5: clip the normalized state. |
 | `--no-state-in-prompt` | off | π0.5: the checkpoint was trained without the state in its prompt. |
 | `--delta-mask TEXT` | detected | π0.5: `1` or `0` per action, comma separated (`1` = relative to the state), or `none`. |
 | `--rtc TEXT` | detected | π0.5: `off`, `test-time` or `trained`. Praxis-1: `off`; an export trained with `--rtc` serves `trained` by default. |
@@ -862,6 +864,23 @@ dreamscale datasets upload FOLDER [OPTIONS]
 | `--no-check` | off | Skip reading the recordings here (training checks them again). |
 | `--json` | off | Print the dataset as JSON. |
 
+### dreamscale datasets check
+
+Read a folder here and report what training's cleaning would drop: broken
+episodes, idle starts and ends. Nothing is changed or uploaded.
+
+```text
+dreamscale datasets check FOLDER [OPTIONS]
+```
+
+| Argument or option | Default | Description |
+| --- | --- | --- |
+| `FOLDER` | — | The LeRobot dataset's root folder. |
+| `--no-clean` | off | Only check the folder's structure, without the cleaning. |
+| `--no-trim-idle` | off | Keep idle starts and ends of episodes. |
+| `--allow-high-drop-rate` | off | Don't flag a check that drops over 30% of episodes or 40% of frames. |
+| `--json` | off | Print the report as JSON. |
+
 ### dreamscale datasets import
 
 Copy a Hugging Face dataset in, on our side. Importing again copies only what changed.
@@ -955,7 +974,7 @@ dreamscale train --dataset DATASET --base BASE [OPTIONS]
 | Argument or option | Default | Description |
 | --- | --- | --- |
 | `--dataset TEXT` | required | One of your [datasets](/datasets) (`towels`, `towels@2`, `acme/towels`) or a Hugging Face one (`hf://owner/name`). Repeat it to train on several Hugging Face datasets together: they must match after the column mapping. |
-| `--base TEXT` | required | Start from `pi0.5` (π0.5 base), `flux-3-action-base` (FLUX.3 Action), `pi0.5-rtc-yam` (π0.5 RTC YAM, trained on bimanual YAM, for any robot, where your organization has it), `xiaomi-robotics-1` (Xiaomi-Robotics-1), `gr00t-n1.7` (GR00T N1.7), `praxis-1-base` (Praxis-1, any robot), `abc-vla-base` (ABC-VLA), `bagel-robotics-1-base` (Bagel-Robotics-1), one of your runs (`tr_…`): its latest checkpoint, or one of your deployments (its name or ID): the checkpoint it serves, including a π0.5, FLUX.3 Action or Xiaomi-Robotics-1 checkpoint you imported. |
+| `--base TEXT` | required | Start from `pi0.5` (π0.5 base), `flux-3-action-base` (FLUX.3 Action), `pi0.5-rtc-yam` (π0.5 RTC YAM, trained on bimanual YAM, for any robot, where your organization has it), `xiaomi-robotics-1` (Xiaomi-Robotics-1), `gr00t-n1.7` (GR00T N1.7), `praxis-1-base` (Praxis-1, any robot), `abc-vla-base` (ABC-VLA), `bagel-robotics-1-base` (Bagel-Robotics-1), `bagel-robotics-1-yam` (Bagel-Robotics-1 on bimanual YAM), one of your runs (`tr_…`): its latest checkpoint, or one of your deployments (its name or ID): the checkpoint it serves, including a π0.5, FLUX.3 Action or Xiaomi-Robotics-1 checkpoint you imported. |
 | `--base-step INTEGER` | the latest | With `--base tr_…`: start from this step's checkpoint. |
 | `--steps INTEGER` | auto | Training length in steps, 10–60000. |
 | `--max-usd FLOAT` | — | Train as long as this many dollars buys, instead of `--steps`. At least 0.01. |
@@ -974,6 +993,17 @@ dreamscale train --dataset DATASET --base BASE [OPTIONS]
 | `--no-wait` | off | Return once the run starts. |
 | `--json` | off | Print the run (with `--quote`, the quote) as JSON. |
 | `--no-clean` | off | Skip heuristic cleaning and idle trimming. Structural checks still run, so damaged recordings may still be rejected. |
+| `--no-trim-idle` | off | Keep idle starts and ends of episodes; the rest of the cleaning still runs. |
+| `--allow-high-drop-rate` | off | Train even if cleaning drops over 30% of episodes or 40% of frames. |
+| `--image-cache TEXT` | `jpeg` | `png`: cache training images losslessly, on bases that support it. Uses more storage. |
+| `--obs-hz FLOAT` | `10` | π0.5: observation rate in Hz, at most the recording's. |
+| `--image-resize TEXT` | `letterbox224` | π0.5: how frames are resized, `letterbox224` or `center_crop224`. |
+| `--clip-state / --no-clip-state` | off | π0.5: clip the normalized state. |
+| `--state-dropout FLOAT` | `0` | π0.5: the chance of leaving out the state, from 0 to below 1. |
+| `--aug-rotation / --no-aug-rotation` | on | π0.5: rotation augmentation. |
+| `--weight-decay FLOAT` | `1e-10` | π0.5: optimizer weight decay, 0 or more. |
+| `--ema-decay TEXT` | `0.99` | π0.5: moving-average decay, from 0 to below 1, or `none`. |
+| `--seed INTEGER` | `0` | π0.5: random seed. |
 | `--state TEXT` | `observation.state` | The state's columns, joined in order (`a+b`). |
 | `--action TEXT` | `action` | The action's columns, joined in order (`a+b`). |
 | `--ee-state COLUMNS` | — | For a base that learns end-effector poses: the measured pose columns, each arm's xyz then its rotation (`a+b`, or `column[0-8,10-18]`). With `--ee-action` and `--ee-rotation`. |

@@ -476,7 +476,8 @@ def run_python(snippet: Snippet, *, live: bool, max_actions: int, report: Report
 SERVER_CONTRACTS = {"abc-vla-yam": (20, 14, 30.0), "isaac-0.5-yam": (60, 14, 30.0),
                     "isaac-0.5-so101": (60, 6, 30.0), "isaac-0.5-libero": (8, 7, 20.0),
                     # Verne V0.5: 18 executed actions; 10 pose values per arm, then progress.
-                    "verne-v0.5-libero": (18, 11, 30.0), "verne-v0.5-robotwin": (18, 21, 30.0)}
+                    "verne-v0.5-libero": (18, 11, 30.0), "verne-v0.5-robotwin": (18, 21, 30.0),
+                    "bagel-robotics-1-yam": (32, 14, 30.0)}
 
 
 SHARED_MODELS_RE = re.compile(r"^## Shared models$", re.M)

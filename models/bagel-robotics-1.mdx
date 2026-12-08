@@ -1,14 +1,24 @@
 ---
 title: "Bagel-Robotics-1"
-description: "Bagel Labs' Bagel-Robotics-1 on Dreamscale: fine-tune it on your robot's demos, then deploy the run and drive your robot from Python."
-keywords: ["Bagel-Robotics-1", "Bagel Labs", "BR1", "bagel-robotics-1-base", "fine-tune", "deployment", "25 Hz", "end-effector poses", "next_action"]
+description: "Bagel Labs' Bagel-Robotics-1 on Dreamscale: a shared model for the bimanual YAM, and how to fine-tune and deploy your own."
+keywords: ["Bagel-Robotics-1", "Bagel Labs", "BR1", "bagel-robotics-1-yam", "bimanual YAM", "bagel-robotics-1-base", "fine-tune", "deployment", "25 Hz", "end-effector poses", "next_action"]
 ---
 
 [Bagel-Robotics-1](https://github.com/bageldotcom/Bagel-Robotics-1) is
 [Bagel Labs'](https://www.bagel.com/) model, served on Dreamscale under a
 partnership with Bagel Labs; its weights stay on Dreamscale.
 
-It has no shared model: fine-tune it on your robot's demos, then deploy the run.
+## Shared models
+
+| Model | Robot | Chunk × values | Rate |
+| --- | --- | --- | --- |
+| `bagel-robotics-1-yam` | [Bimanual YAM](/robots/yam) | 32 × 14 | 30 Hz |
+
+```bash
+dreamscale run yam --model bagel-robotics-1-yam
+```
+
+It needs dreamscale 0.1.0a400 or later.
 
 ## Fine-tune
 
@@ -18,6 +28,10 @@ dreamscale train --dataset towel-fold --base bagel-robotics-1-base
 
 - Record at 25 fps or more. It acts at 25 Hz: a faster recording is placed on
   that rate by time.
+- `--base bagel-robotics-1-yam` starts from the YAM shared model instead. Its
+  demos must come from a bimanual YAM, with all three of its cameras. Its runs
+  act at 30 Hz and keep its real-time chunking, so they run on your robot
+  while the model plans ahead.
 - Its state and action are 1 to 16 values, such as joint positions, or one or
   two arms' end-effector poses. For poses, name the columns with `--ee-state`
   and `--ee-action`, their rotation with `--ee-rotation` (`quat_xyzw`,
